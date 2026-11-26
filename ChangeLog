@@ -1,4 +1,10 @@
 --------------------------  HepMC3.3.2 --------------------------
+2026-10-06 Andrii Verbytskyi
+  * Improvements of CMake: linting and fixes of typos
+2026-11-26 Dmitri Konstantinov
+  * Fix a crash in ReaderRootTree and ReaderRoot when ROOT cannot open the file, for example a wrong or not accessible root:// path. deduce_reader now returns nullptr in this case, as it does for a missing local file.
+2026-11-25 Dmitri Konstantinov
+  * Fix parsing of UIntAttribute, ULongAttribute and ULongLongAttribute so values are always read as decimal.
 2026-11-25 Dmitri Konstantinov
   * Fix two typos in HepMCCompatibility.h: in the HepMC2 to HepMC3 conversion the phi polarization attribute was filled with theta, and in the HepMC3 to HepMC2 conversion colour flow 3 took its value from flow2.
 2026-10-16 Juan Miguel Carceller
