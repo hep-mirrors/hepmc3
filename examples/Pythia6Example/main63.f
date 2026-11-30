@@ -132,6 +132,7 @@ C          VHEPL(2,J)=VHEP(2,J)
 C          VHEPL(3,J)=VHEP(3,J)
 C          VHEPL(4,J)=VHEP(4,J)
 C  500     CONTINUE
+          HEPMC3STATUS=hepmc3_delete_event(OUTID(ICA))
           HEPMC3STATUS=hepmc3_convert_event(OUTID(ICA))
 C...Note: no explicit XS uncertainty
           HEPMC3STATUS=hepmc3_set_cross_section(OUTID(ICA),
@@ -189,6 +190,8 @@ C...End outer loop.
   300 CONTINUE
 C...Delete output writers
 CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+      HEPMC3STATUS=hepmc3_delete_event(OUTID(1))
+      HEPMC3STATUS=hepmc3_delete_event(OUTID(2))
       HEPMC3STATUS=hepmc3_delete_writer(OUTID(1))
       HEPMC3STATUS=hepmc3_delete_writer(OUTID(2))
 CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC

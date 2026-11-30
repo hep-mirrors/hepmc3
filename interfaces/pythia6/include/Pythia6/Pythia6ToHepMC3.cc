@@ -14,6 +14,7 @@
 #ifndef PYTHIA6_PYTHIA6TOHEPMC3_CC
 #define PYTHIA6_PYTHIA6TOHEPMC3_CC
 #if (defined(WIN32) || defined(_WIN32) || defined(__WIN32)) && !defined(__CYGWIN__)
+#define  hepmc3_delete_event_ HEPMC3_DELETE_EVENT
 #define  hepmc3_delete_writer_ HEPMC3_DELETE_WRITER
 #define  hepmc3_convert_event_ HEPMC3_CONVERT_EVENT
 #define  hepmc3_clear_event_ HEPMC3_CLEAR_EVENT
@@ -35,6 +36,11 @@ extern "C" {
 
     /** @brief Stub: delete the writer at the given position. */
     int hepmc3_delete_writer_(const int & position)
+    {
+        return -1;
+    }
+    /** @brief Stub: delete the event at the given position. */
+    int hepmc3_delete_event_(const int & position)
     {
         return -1;
     }
@@ -152,6 +158,18 @@ extern "C" {
         return 0;
 
     }
+    /** @brief Delete the event at the specified position and free its resources. */
+    int hepmc3_delete_event_(const int & position)
+    {
+        if (hepmc3_gWriters.count(position) == 0) {
+            printf("Warning in %s: Writer at position %i does not exist\n", __FUNCTION__, position);
+            return 1;
+        }
+        delete hepmc3_gWriters[position].second;
+        hepmc3_gWriters[position].second = nullptr;
+        return 0;
+
+    }
     /** @brief Convert the current HEPEVT record into a HepMC event. */
     int hepmc3_convert_event_(const int & position)
     {
@@ -254,19 +272,19 @@ extern "C" {
     /** @brief Create a new writer instance for the requested output mode. */
     int hepmc3_new_writer_(const int & position, const int & mode, const char* ffilename, size_t)
     {
-        std::string libHepMC3rootIO="libHepMC3rootIO.so";
+        std::string libHepMC3rootIO = "libHepMC3rootIO.so";
 #ifdef __darwin__
-        libHepMC3rootIO="libHepMC3rootIO.dylib";
+        libHepMC3rootIO = "libHepMC3rootIO.dylib";
 #endif
 #ifdef WIN32
-        libHepMC3rootIO="HepMC3rootIO.dll";
+        libHepMC3rootIO = "HepMC3rootIO.dll";
 #endif
         std::string filename(ffilename);
-        int r_position=position;
+        int r_position = position;
         if (r_position == 0)
         {
             if (!hepmc3_gWriters.empty()) r_position = 1;
-            if (!hepmc3_gWriters.empty()) r_position = hepmc3_gWriters.rend()->first+1;
+            if (!hepmc3_gWriters.empty()) r_position = hepmc3_gWriters.rbegin()->first+1;
         }
         if (hepmc3_gWriters.count(r_position) != 0) {
             printf("Error in %s: Writer at position %i already exists\n", __FUNCTION__, r_position);
@@ -277,25 +295,25 @@ extern "C" {
         }
         else
         {
-            hepmc3_gGenRunInfos[r_position]=std::make_shared<GenRunInfo>();
+            hepmc3_gGenRunInfos[r_position] = std::make_shared<GenRunInfo>();
         }
 
         switch (mode)
         {
         case 1:
-            hepmc3_gWriters[r_position] = std::pair<std::shared_ptr<Writer>, GenEvent*>(std::make_shared<WriterAscii>(filename.c_str(), hepmc3_gGenRunInfos[position]), new GenEvent(hepmc3_gGenRunInfos[position], Units::GEV, Units::MM));
+            hepmc3_gWriters[r_position] = std::pair<std::shared_ptr<Writer>, GenEvent*>(std::make_shared<WriterAscii>(filename.c_str(), hepmc3_gGenRunInfos[r_position]), new GenEvent(hepmc3_gGenRunInfos[r_position], Units::GEV, Units::MM));
             break;
         case 2:
-            hepmc3_gWriters[r_position] = std::pair<std::shared_ptr<Writer>, GenEvent*>(std::make_shared<WriterAsciiHepMC2>(filename.c_str(), hepmc3_gGenRunInfos[position]), new GenEvent(hepmc3_gGenRunInfos[position], Units::GEV, Units::MM));
+            hepmc3_gWriters[r_position] = std::pair<std::shared_ptr<Writer>, GenEvent*>(std::make_shared<WriterAsciiHepMC2>(filename.c_str(), hepmc3_gGenRunInfos[r_position]), new GenEvent(hepmc3_gGenRunInfos[r_position], Units::GEV, Units::MM));
             break;
         case 3:
-            hepmc3_gWriters[r_position] = std::pair<std::shared_ptr<Writer>, GenEvent*>(std::make_shared<WriterHEPEVT>(filename.c_str()), new GenEvent(hepmc3_gGenRunInfos[position], Units::GEV, Units::MM));
+            hepmc3_gWriters[r_position] = std::pair<std::shared_ptr<Writer>, GenEvent*>(std::make_shared<WriterHEPEVT>(filename.c_str()), new GenEvent(hepmc3_gGenRunInfos[r_position], Units::GEV, Units::MM));
             break;
         case 4:
-            hepmc3_gWriters[r_position] = std::pair<std::shared_ptr<Writer>, GenEvent*>(std::make_shared<WriterPlugin>(filename.c_str(), libHepMC3rootIO, std::string("newWriterRootfile"), hepmc3_gGenRunInfos[position]), new GenEvent(hepmc3_gGenRunInfos[position], Units::GEV, Units::MM));
+            hepmc3_gWriters[r_position] = std::pair<std::shared_ptr<Writer>, GenEvent*>(std::make_shared<WriterPlugin>(filename.c_str(), libHepMC3rootIO, std::string("newWriterRootfile"), hepmc3_gGenRunInfos[r_position]), new GenEvent(hepmc3_gGenRunInfos[r_position], Units::GEV, Units::MM));
             break;
         case 5:
-            hepmc3_gWriters[r_position] = std::pair<std::shared_ptr<Writer>, GenEvent*>(std::make_shared<WriterPlugin>(filename.c_str(), libHepMC3rootIO, std::string("newWriterRootTreefile"), hepmc3_gGenRunInfos[position]), new GenEvent(hepmc3_gGenRunInfos[position], Units::GEV, Units::MM));
+            hepmc3_gWriters[r_position] = std::pair<std::shared_ptr<Writer>, GenEvent*>(std::make_shared<WriterPlugin>(filename.c_str(), libHepMC3rootIO, std::string("newWriterRootTreefile"), hepmc3_gGenRunInfos[r_position]), new GenEvent(hepmc3_gGenRunInfos[r_position], Units::GEV, Units::MM));
             break;
         default:
             printf("Error in %s:Output format %d is unknown or not supported.\n", __FUNCTION__, mode);
