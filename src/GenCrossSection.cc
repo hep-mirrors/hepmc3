@@ -45,6 +45,7 @@ void GenCrossSection::set_cross_section(const std::vector<double>& xs, const std
 
 
 bool GenCrossSection::from_string(const std::string &att) {
+	if (att.empty()) return false;
     const char *cursor = att.data();
     cross_sections.clear();
     cross_section_errors.clear();
