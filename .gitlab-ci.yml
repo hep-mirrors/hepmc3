@@ -447,7 +447,15 @@ build_image_Archlinux0:
 
 ###########################################################################
 Fedora45-GNU-pypy-SANITIZERS:
-  variables: { OS: Fedora, FREL: 45, TOOLSET: GNU,  EXTRACMAKEFLAGS: -DHEPMC3_ENABLE_SANITIZERS=ON -DHEPMC3_ENABLE_PYTHON=OFF -DHEPMC3_ENABLE_ROOTIO=OFF -DCMAKE_CXX_FLAGS="-Wnonnull -fanalyzer -Wpedantic -Wall -Wextra"}
+  variables:
+    OS: Fedora
+    FREL: 45
+    TOOLSET: GNU
+    EXTRACMAKEFLAGS: >-
+      -DHEPMC3_ENABLE_SANITIZERS=ON
+      -DHEPMC3_ENABLE_PYTHON=OFF
+      -DHEPMC3_ENABLE_ROOTIO=OFF
+      -DCMAKE_CXX_FLAGS="-Wnonnull -fanalyzer -Wpedantic -Wall -Wextra"
   extends: .any-cmake
   needs:
     - job: build_image_Fedora45
