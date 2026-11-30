@@ -455,7 +455,7 @@ Fedora45-GNU-pypy-SANITIZERS:
       -DHEPMC3_ENABLE_SANITIZERS=ON
       -DHEPMC3_ENABLE_PYTHON=OFF
       -DHEPMC3_ENABLE_ROOTIO=OFF
-      -DCMAKE_CXX_FLAGS="-Wnonnull -fanalyzer -Wpedantic -Wall -Wextra"
+      -DCMAKE_CXX_FLAGS=-Wnonnull\ -fanalyzer\ -Wpedantic\ -Wall\ -Wextra
   extends: .any-cmake
   needs:
     - job: build_image_Fedora45
