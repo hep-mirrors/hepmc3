@@ -332,6 +332,9 @@ add_library(HepMC3::HepMCCompatibility ALIAS HepMC3_HepMCCompatibility)
 
 add_library(HepMC3_Pythia6ToHepMC3 INTERFACE)
 target_include_directories(HepMC3_Pythia6ToHepMC3  INTERFACE $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/interfaces/pythia6/include/Pythia6> )
+target_sources(HepMC3_Pythia6ToHepMC3 INTERFACE
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/interfaces/pythia6/include/Pythia6/Pythia6ToHepMC3.cc>
+    $<INSTALL_INTERFACE:${INTERFACES_INSTALL_DIR}/pythia6/include/Pythia6/Pythia6ToHepMC3.cc>)
 add_library(HepMC3::Pythia6ToHepMC3 ALIAS HepMC3_Pythia6ToHepMC3)
 
 if (HEPMC3_INSTALL_INTERFACES)
