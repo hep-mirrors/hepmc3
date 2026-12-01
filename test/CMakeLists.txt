@@ -209,6 +209,7 @@ set( HepMC_root_tests
 
 set( HepMC_search_tests
         testSearch1
+        testSearch2
         testSearch3
         )
 if (WIN32)
