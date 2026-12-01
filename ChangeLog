@@ -1,4 +1,6 @@
 --------------------------  HepMC3.3.2 --------------------------
+2026-12-01 Andrii Verbytskyi
+  * Formatting of cmake files, first stage.
 2026-11-27 Andrii Verbytskyi
   * Edit LHEFAttributes.cc to protect against null pointer dereference.
   * Protect against null pointer dereference in search classes.

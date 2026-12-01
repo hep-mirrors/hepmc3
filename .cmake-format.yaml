@@ -17,6 +17,12 @@ format:
   dangle_parens: false
   command_case: unchanged
   keyword_case: unchanged
+  enable_sort: false           # never reorder argument lists
+  autosort: false
+  max_pargs_hwrap: 1000        # do not force vertical layout because of argument count
+  max_subgroups_hwrap: 1000
+  max_lines_hwrap: 1000  
 markup:
   enable_markup: false   # stops comment reformatting
   canonicalize_hashrulers: false
+  first_comment_is_literal: true
