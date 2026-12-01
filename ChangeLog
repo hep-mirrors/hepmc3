@@ -2,6 +2,8 @@
 2026-11-27 Andrii Verbytskyi
   *  Protect against null pointer dereference in parents_ and children_
 2026-12-01 Andrii Verbytskyi
+  * Added Alexander to the Author list
+2026-12-01 Andrii Verbytskyi
   * Cmake cleanup: stricter installation logic and removal of useless flags.
 2026-11-27 Andrii Verbytskyi
   * Edit LHEFAttributes.cc to protect against null pointer dereference.
