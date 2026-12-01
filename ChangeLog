@@ -4,6 +4,7 @@
 2026-11-27 Andrii Verbytskyi
   * Edit LHEFAttributes.cc to protect against null pointer dereference.
   * Protect against null pointer dereference in search classes.
+  * Fix behaviour of deduce_reader for missing files and compression activated
 2026-10-06 Andrii Verbytskyi
   * Improvements of CMake: linting and fixes of typos
 2026-11-26 Dmitri Konstantinov
