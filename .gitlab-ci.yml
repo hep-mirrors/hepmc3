@@ -742,6 +742,25 @@ cmake_format:
       fi
       git ls-files -z -- 'CMakeLists.txt' '*/CMakeLists.txt' '*.cmake' '*.cmake.in' | xargs -0 cmake-format --check
 
+
+black:
+  stage: lint
+  variables: { OS: Fedora, FREL: 44 }
+  image: gitlab-registry.cern.ch/hepmc/hepmc3:${OS}_${FREL}
+  allow_failure: false
+  needs:
+    - job: build_image_Fedora44
+  only:
+    variables:
+      - $CI_SERVER_HOST=="gitlab.cern.ch"
+  script:
+    - |
+      if ! command -v black >/dev/null 2>&1; then
+        echo "black is not available, skipping."
+        exit 0
+      fi
+      git ls-files -z -- '*.py' | xargs -0 black -l 120 --check --diff
+
 Gentoo-Portage:
   stage: packaging
   # TODO remove this mirror
