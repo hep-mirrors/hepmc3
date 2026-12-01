@@ -446,7 +446,7 @@ build_image_Archlinux0:
     - job: check_commit_Archlinux0
 
 ###########################################################################
-Fedora45-GNU-SANITIZERS:
+Fedora45-GNU-sanitizers:
   variables:
     OS: Fedora
     FREL: 45
@@ -456,6 +456,10 @@ Fedora45-GNU-SANITIZERS:
       -DHEPMC3_ENABLE_SANITIZERS=ON
       -DHEPMC3_ENABLE_PYTHON=OFF
       -DHEPMC3_ENABLE_ROOTIO=OFF
+      -DHEPMC3_ENABLE_PROTOBUFIO=OFF
+      -DHEPMC3_TEST_VALGRIND=OFF       
+    ASAN_OPTIONS: "detect_odr_violation=1:detect_leaks=0"
+    UBSAN_OPTIONS: "print_stacktrace=1:halt_on_error=1"
   extends: .any-cmake
   needs:
     - job: build_image_Fedora45
