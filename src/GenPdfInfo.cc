@@ -18,6 +18,7 @@
 namespace HepMC3 {
 
 bool GenPdfInfo::from_string(const std::string &att) {
+	if (att.empty()) return false;
     const char *cursor = att.data();
 
     parton_id[0] = atoi(cursor);
