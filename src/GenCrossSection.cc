@@ -61,9 +61,10 @@ bool GenCrossSection::from_string(const std::string &att) {
     if ( !(cursor = strchr(cursor+1, ' ')) ) {
         accepted_events = -1;
         attempted_events = -1;
+        return false;
     } else {
         accepted_events = atoi(cursor);
-        if ( !(cursor = strchr(cursor+1, ' ')) ) { attempted_events = -1; }
+        if ( !(cursor = strchr(cursor+1, ' ')) ) { attempted_events = -1; return false;}
         else { attempted_events = atoi(cursor); }
     }
     const size_t nweights = event() ? std::max(event()->weights().size(), size_t{1}) : size_t{1};

@@ -14,6 +14,7 @@ int main()
     std::string foo;
     GenCrossSection C;
     C.from_string(foo);
+    C.from_string("10.0 1.0");
     GenPdfInfo P;
     P.from_string(foo);
     GenHeavyIon H;
