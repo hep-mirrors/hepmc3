@@ -13,6 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Add rudimentary testing that the HepMC3-config script does not crash. (Andy Buckley)
 - Added Fedora45 jobs to CI. (Andrii Verbytskyi)
 - Add `python/test/test_IO8.py` and `python/test/inputIO8.hepmc` to validate gzip round-trip support and install the new test. (Andrii Verbytskyi)
+- Add dark and light HepMC3 logos. (Alexander Puck Neuwirth)
 
 ### Fixed
 - Fix typos in the CMake configuration: Python test inputs were collected with the wrong variable, the `PATH` in Python-test environments used `;` instead of `:` as separator, and protobuf tests did not use `hepmc_set_test_environment`. Compiler-flag checks now use sanitised result-variable names. (Andrii Verbytskyi)
