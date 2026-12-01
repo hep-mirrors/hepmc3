@@ -446,7 +446,7 @@ build_image_Archlinux0:
     - job: check_commit_Archlinux0
 
 ###########################################################################
-Fedora45-GNU-pypy-SANITIZERS:
+Fedora45-GNU-SANITIZERS:
   variables:
     OS: Fedora
     FREL: 45
