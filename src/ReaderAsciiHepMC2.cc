@@ -273,7 +273,7 @@ bool ReaderAsciiHepMC2::read_event(GenEvent &evt) {
         if (random_states_a) {
             std::vector<long int> random_states_v = random_states_a->value();
             for (size_t i = 0; i < random_states_v.size(); ++i ) {
-                evt.add_attribute("random_states" + std::to_string(static_cast<long long unsigned int>(i)), std::make_shared<IntAttribute>(random_states_v[i]));
+                evt.add_attribute("random_states" + std::to_string(i), std::make_shared<LongAttribute>(random_states_v[i]));
             }
             evt.remove_attribute("random_states");
         }
@@ -397,7 +397,7 @@ int ReaderAsciiHepMC2::parse_event_information(GenEvent &evt, const char *buf) {
     }
     for ( int i = 0; i < random_states_size; ++i ) {
         if ( !(cursor = strchr(cursor+1, ' ')) ) return -1;
-        random_states[i] = atoi(cursor);
+        random_states[i] = atol(cursor);
     }
 
     if (!random_states.empty()) evt.add_attribute("random_states", std::make_shared<VectorLongIntAttribute>(random_states));

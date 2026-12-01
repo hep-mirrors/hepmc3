@@ -33,10 +33,10 @@ option(HEPMC3_BUILD_EXAMPLES "Enables building of examples." OFF)
 option(HEPMC3_INSTALL_EXAMPLES "Enables installation of examples." ON)
 option(HEPMC3_ENABLE_TEST "Enables building of tests." OFF)
 option(HEPMC3_INSTALL_INTERFACES "Enables installation of HepMC3 interfaces to MC tools." OFF)
-option(HEPMC3_BUILD_STATIC_LIBS "Enables building of static libraties." ON)
-option(HEPMC3_ENABLE_SANITIZERS "Enables usage of sanitizers." OFF)
-option(HEPMC3_ENABLE_CLANG_TIDY "Enables usage of clang-tidy." OFF)
-if(HEPMC3_ENABLE_CLANG_TIDY)
+option(HEPMC3_BUILD_STATIC_LIBS  "Enables building of static libraties." ON)
+option(HEPMC3_ENABLE_SANITIZERS  "Enables usage of sanitizers." OFF)
+option(HEPMC3_ENABLE_CLANG_TIDY  "Enables usage of clang-tidy." OFF)
+if (HEPMC3_ENABLE_CLANG_TIDY)
   # Checks are configured in ${PROJECT_SOURCE_DIR}/.clang-tidy
   set(CMAKE_CXX_CLANG_TIDY "clang-tidy")
 endif()
@@ -215,9 +215,10 @@ foreach(fl ${${CMAKE_CXX_COMPILER_ID}_CXX_FLAGS_TO_CHECK})
   endif()
 endforeach()
 
-message(STATUS "HepMC3: HEPMC3_CXX_STANDARD ${HEPMC3_CXX_STANDARD} ")
-message(STATUS "HepMC3: CMAKE_CXX_COMPILER_ID ${CMAKE_CXX_COMPILER_ID} ")
-message(STATUS "HepMC3: CMAKE_CXX_FLAGS ${CMAKE_CXX_FLAGS} ${CMAKE_CXX_FLAGS_${HEPMC3_BUILD_TYPE_UPPER}}  ")
+
+message(STATUS "HepMC3: HEPMC3_CXX_STANDARD ${HEPMC3_CXX_STANDARD} " )
+message(STATUS "HepMC3: CMAKE_CXX_COMPILER_ID ${CMAKE_CXX_COMPILER_ID} " )
+message(STATUS "HepMC3: CMAKE_CXX_FLAGS ${CMAKE_CXX_FLAGS} ${CMAKE_CXX_FLAGS_${HEPMC3_BUILD_TYPE_UPPER}}  " )
 
 ########################################################################
 ## Core
