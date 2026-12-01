@@ -5,6 +5,7 @@
   * Added Alexander to the Author list
 2026-12-01 Andrii Verbytskyi
   * Cmake cleanup: stricter installation logic and removal of useless flags.
+  * Update the logic of cmake for rootIO/ROOT_GENERATE_DICTIONARY 
 2026-11-27 Andrii Verbytskyi
   * Edit LHEFAttributes.cc to protect against null pointer dereference.
   * Protect against null pointer dereference in search classes.
