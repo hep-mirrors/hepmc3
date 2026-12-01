@@ -264,6 +264,12 @@ EDM4HEP-CVMFS:
       - *cmake
       - *standalone
 
+.any-cmake-no-standalone: &any-cmake
+  extends: .any
+  script:
+      - *ex
+      - *cmake
+
 .any-oldcmake: &any-oldcmake
   extends: .any
   script:
@@ -460,7 +466,7 @@ Fedora45-GNU-sanitizers:
       -DHEPMC3_TEST_VALGRIND=OFF       
     ASAN_OPTIONS: "detect_odr_violation=1:detect_leaks=0"
     UBSAN_OPTIONS: "print_stacktrace=1:halt_on_error=1"
-  extends: .any-cmake
+  extends: .any-cmake-no-standalone
   needs:
     - job: build_image_Fedora45
 
