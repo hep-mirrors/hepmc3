@@ -1,10 +1,22 @@
 --------------------------  HepMC3.3.2 --------------------------
+2026-11-27 Andrii Verbytskyi
+  *  Protect against null pointer dereference in parents_ and children_
+2026-12-01 Andrii Verbytskyi
+  * Added Alexander to the Author list
 2026-12-01 Andrii Verbytskyi
   * Cmake cleanup: stricter installation logic and removal of useless flags.
 2026-11-27 Andrii Verbytskyi
   * Edit LHEFAttributes.cc to protect against null pointer dereference.
   * Protect against null pointer dereference in search classes.
   * Fix behaviour of deduce_reader for missing files and compression activated
+2026-11-30 Andrii Verbytskyi
+  * Edit ReaderAsciiHepMC2.cc to treat random seeds consistently as long int.
+  * Explicitly initialize raw pointer class members to nullptr to avoid UB 
+2026-11-30 Andrii Verbytskyi
+  * Fix UB and add tests for the UB in the Attributes
+  *  Edit ReaderAscii.cc to prevent reading past string end if the string ends with '\' 
+2026-11-30 Andrii Verbytskyi
+  * Edit LHEF.h to parse xf1/xf2.
 2026-11-27 Andrii Verbytskyi
   * Python Formatting
 2026-10-06 Andrii Verbytskyi

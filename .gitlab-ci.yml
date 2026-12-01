@@ -224,7 +224,7 @@ EDM4HEP-CVMFS:
     - cd $TTOP
 
 .cmake: &cmake
-    - $CMAKE -S . -B BUILD -DCMAKE_INSTALL_PREFIX=$(pwd)/INSTALL -DCMAKE_CXX_FLAGS="-Wpedantic -Wall -Wextra"  -DCMAKE_Fortran_FLAGS="-Wpedantic -Wall -Wextra"  ${STANDARDFLAGS} ${EXTRACMAKEFLAGS} $CACHINGFLAGS
+    - $CMAKE -S . -B BUILD -DCMAKE_INSTALL_PREFIX=$(pwd)/INSTALL -DCMAKE_CXX_FLAGS="${CXXFLAGS:--Wpedantic -Wall -Wextra}" -DCMAKE_Fortran_FLAGS="${FFLAGS:--Wpedantic -Wall -Wextra}"  ${STANDARDFLAGS} ${EXTRACMAKEFLAGS} $CACHINGFLAGS
     - $CMAKE --build BUILD -j 10  --verbose
     - $CMAKE --install BUILD
     - cd BUILD
@@ -234,7 +234,7 @@ EDM4HEP-CVMFS:
 .oldcmake: &oldcmake
     - mkdir -p BUILD
     - cd  BUILD
-    - $CMAKE ..  -DCMAKE_INSTALL_PREFIX=$(pwd)/../INSTALL -DCMAKE_CXX_FLAGS="-Wpedantic -Wall -Wextra" -DCMAKE_Fortran_FLAGS="-Wpedantic -Wall -Wextra"  ${STANDARDFLAGS} ${EXTRACMAKEFLAGS} $CACHINGFLAGS
+    - $CMAKE ..  -DCMAKE_INSTALL_PREFIX=$(pwd)/../INSTALL -DCMAKE_CXX_FLAGS="${CXXFLAGS:--Wpedantic -Wall -Wextra}" -DCMAKE_Fortran_FLAGS="${FFLAGS:--Wpedantic -Wall -Wextra}"  ${STANDARDFLAGS} ${EXTRACMAKEFLAGS} $CACHINGFLAGS
     - make -j 10  SHELL='sh -x'
     - make install
     - $CTEST -j 5 --output-on-failure
@@ -263,6 +263,12 @@ EDM4HEP-CVMFS:
       - *ex
       - *cmake
       - *standalone
+
+.any-cmake-no-standalone: &any-cmake
+  extends: .any
+  script:
+      - *ex
+      - *cmake
 
 .any-oldcmake: &any-oldcmake
   extends: .any
@@ -446,6 +452,24 @@ build_image_Archlinux0:
     - job: check_commit_Archlinux0
 
 ###########################################################################
+Fedora45-GNU-sanitizers:
+  variables:
+    OS: Fedora
+    FREL: 45
+    TOOLSET: GNU
+    CXXFLAGS: "-Wnonnull -fanalyzer -Wpedantic -Wall -Wextra"
+    EXTRACMAKEFLAGS: >-
+      -DHEPMC3_ENABLE_SANITIZERS=ON
+      -DHEPMC3_ENABLE_PYTHON=OFF
+      -DHEPMC3_ENABLE_ROOTIO=OFF
+      -DHEPMC3_ENABLE_PROTOBUFIO=OFF
+      -DHEPMC3_TEST_VALGRIND=OFF       
+    ASAN_OPTIONS: "detect_odr_violation=1:detect_leaks=0"
+    UBSAN_OPTIONS: "print_stacktrace=1:halt_on_error=1"
+  extends: .any-cmake-no-standalone
+  needs:
+    - job: build_image_Fedora45
+
 Fedora45-GNU-pypy:
   variables: { OS: Fedora, FREL: 45, TOOLSET: GNU,  EXTRACMAKEFLAGS: "-DHEPMC3_PYTHON_VERSIONS=3,pypy3"}
   extends: .any-cmake
