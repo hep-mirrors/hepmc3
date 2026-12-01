@@ -34,6 +34,7 @@ option(HEPMC3_INSTALL_EXAMPLES   "Enables installation of examples." ON)
 option(HEPMC3_ENABLE_TEST        "Enables building of tests." OFF)
 option(HEPMC3_INSTALL_INTERFACES "Enables installation of HepMC3 interfaces to MC tools." OFF)
 option(HEPMC3_BUILD_STATIC_LIBS  "Enables building of static libraties." ON)
+option(HEPMC3_ENABLE_SANITIZERS  "Enables usage of sanitizers." OFF)
 option(HEPMC3_ENABLE_CLANG_TIDY  "Enables usage of clang-tidy." OFF)
 if (HEPMC3_ENABLE_CLANG_TIDY)
   # Checks are configured in ${PROJECT_SOURCE_DIR}/.clang-tidy
@@ -202,6 +203,12 @@ set(GNU_CXX_FLAGS_TO_CHECK "-Wno-alloc-size-larger-than;-Wlto-type-mismatch;-Wer
 set(Clang_CXX_FLAGS_TO_CHECK "-Wlto-type-mismatch;-Werror=lto-type-mismatch;-Wno-old-style-cast;-Wno-strict-aliasing;-Wno-unused-command-line-argument;-Wno-gnu-zero-variadic-macro-arguments;-Wno-deprecated-declarations")
 set(AppleClang_CXX_FLAGS_TO_CHECK "-Wno-strict-aliasing;-Wno-unused-command-line-argument;-Wno-gnu-zero-variadic-macro-arguments;-Wno-deprecated-declarations")
 set(XL_CXX_FLAGS_TO_CHECK "-qsuppress=1500-030")
+
+if(HEPMC3_ENABLE_SANITIZERS)
+  list(APPEND ${CMAKE_CXX_COMPILER_ID}_CXX_FLAGS_TO_CHECK "-fsanitize=address,undefined" "-fno-sanitize-recover=all" "-fno-omit-frame-pointer")
+  add_link_options(-fsanitize=address,undefined)
+endif()
+
 foreach(fl ${${CMAKE_CXX_COMPILER_ID}_CXX_FLAGS_TO_CHECK})
   string(MAKE_C_IDENTIFIER "CXX_COMPILER_SUPPORTS_${fl}" flag_var)
   check_cxx_compiler_flag(${fl} ${flag_var})
@@ -209,6 +216,7 @@ foreach(fl ${${CMAKE_CXX_COMPILER_ID}_CXX_FLAGS_TO_CHECK})
       set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${fl}")
     endif()
 endforeach()
+
 
 message(STATUS "HepMC3: HEPMC3_CXX_STANDARD ${HEPMC3_CXX_STANDARD} " )
 message(STATUS "HepMC3: CMAKE_CXX_COMPILER_ID ${CMAKE_CXX_COMPILER_ID} " )
