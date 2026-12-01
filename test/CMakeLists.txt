@@ -143,7 +143,7 @@ endif()
 if (HEPMC3_TEST_HEPMC2)
  list(APPEND HEPMC3_TEST_PACKAGES_LIST "HepMC2")
 endif()
-if (HEPMC3_TEST_VALGRIND)
+if (HEPMC3_TEST_VALGRIND AND NOT HEPMC3_ENABLE_SANITIZERS)
  list(APPEND HEPMC3_TEST_PACKAGES_LIST "valgrind")
 endif()
 if (HEPMC3_TEST_ZLIB)
@@ -190,6 +190,7 @@ set( HepMC_tests
         testReaderFactory1
         testSingleVertexHepMC2
         testAttributes
+        testAttributes2
         testHEPEVTWrapper1
         testOrder
         testVertexAttributes
@@ -441,7 +442,7 @@ if ("valgrind" IN_LIST HEPMC3_TEST_PACKAGES_LIST)
 endif()
 if(MEMORYCHECK_COMMAND)
   message(STATUS "HepMC3 test: valgrind package found in ${MEMORYCHECK_COMMAND}.  memory check tests enabled.")
-  set( MEMORYCHECK_COMMAND_OPTIONS "--trace-children=yes --leak-check=full --error-exitcode=1 --default-suppressions=yes --gen-suppressions=all" )
+  set( MEMORYCHECK_COMMAND_OPTIONS "--trace-children=yes --track-origins=yes --leak-check=full --error-exitcode=1 --default-suppressions=yes --gen-suppressions=all" )
   if (${CMAKE_CXX_COMPILER_ID} MATCHES "Intel")
      file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/IntelHepMC3.supp" "{\n<HepMC3_at_Linux_with_Intel_1>\nMemcheck:Addr32\nfun:__intel_*\n}\n{\n<HepMC3_at_Linux_with_Intel_2>\nMemcheck:Cond\nfun:*strchr\n}\n"  )
      set( MEMORYCHECK_COMMAND_OPTIONS  "${MEMORYCHECK_COMMAND_OPTIONS} --suppressions=${CMAKE_CURRENT_BINARY_DIR}/IntelHepMC3.supp")
