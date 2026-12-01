@@ -719,7 +719,7 @@ cmake_format:
   stage: lint
   variables: { OS: Fedora, FREL: 44 }
   image: gitlab-registry.cern.ch/hepmc/hepmc3:${OS}_${FREL}
-  allow_failure: true
+  allow_failure: false
   needs:
     - job: build_image_Fedora44
   only:
