@@ -1,5 +1,6 @@
 --------------------------  HepMC3.3.2 --------------------------
 2026-12-01 Andrii Verbytskyi
+  * Formatting of remaining cmake files, i.e. second stage.
   * Formatting of cmake files, first stage.
   * Update the logic of cmake for rootIO/ROOT_GENERATE_DICTIONARY 
   * Cmake cleanup: stricter installation logic and removal of useless flags.
