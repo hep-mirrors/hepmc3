@@ -1,3 +1,13 @@
+default:
+  interruptible: true
+
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_OPEN_MERGE_REQUESTS && $CI_COMMIT_BRANCH'
+      when: never
+    - when: always
+
 variables:
   DOCKER_DRIVER: overlay2
   STANDARDFLAGS: -DHEPMC3_TEST_VALGRIND=ON  -DHEPMC3_ENABLE_PROTOBUFIO:BOOL=ON -DHEPMC3_ENABLE_ROOTIO:BOOL=ON -DHEPMC3_BUILD_EXAMPLES:BOOL=ON -DHEPMC3_ENABLE_TEST:BOOL=ON -DHEPMC3_TEST_VALGRIND:BOOL=ON -DHEPMC3_ENABLE_PYTHON:BOOL=ON -DHEPMC3_INSTALL_INTERFACES:BOOL=ON -DCMAKE_EXPORT_COMPILE_COMMANDS:BOOL=ON -DHEPMC3_BUILD_DOCS:BOOL=ON  -DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON 
@@ -43,9 +53,8 @@ changelog_check:
       fi
 
 LCG_x86_64-alma9:
-  only:
-    variables:
-     - $CI_SERVER_HOST=="gitlab.cern.ch"
+  rules: 
+    - if: $CI_SERVER_HOST=="gitlab.cern.ch"
   image: gitlab-registry.cern.ch/sft/docker/alma9-core:latest
   tags:
     - k8s-cvmfs
@@ -109,9 +118,8 @@ LCG_x86_64-alma9:
       ctest -j 5 --output-on-failure
 
 EDM4HEP-CVMFS:
-  only:
-    variables:
-     - $CI_SERVER_HOST=="gitlab.cern.ch"
+  rules: 
+    - if: $CI_SERVER_HOST=="gitlab.cern.ch"
   image: gitlab-registry.cern.ch/sft/docker/alma9-core:latest
   tags:
     - k8s-cvmfs
@@ -139,6 +147,8 @@ EDM4HEP-CVMFS:
   image:
         name: alpine/git
         entrypoint: [""]
+  rules:
+    - when: on_success
   script:
         - rm -rf todo-$OS'_'$FREL.txt
         - export SUFFIX=
@@ -165,6 +175,8 @@ EDM4HEP-CVMFS:
   image:
         name: gcr.io/kaniko-project/executor:debug
         entrypoint: [""]
+  rules:
+    - when: on_success
   script:
         - echo $CI_REGISTRY_IMAGE:$OS_$FREL $CI_PROJECT_DIR
         - echo "{\"auths\":{\"$CI_REGISTRY\":{\"username\":\"$CI_REGISTRY_USER\",\"password\":\"$CI_REGISTRY_PASSWORD\"}}}" > /kaniko/.docker/config.json
@@ -176,9 +188,8 @@ EDM4HEP-CVMFS:
 .any: &any
   image: gitlab-registry.cern.ch/hepmc/hepmc3:${OS}_${FREL}
   stage: build
-  only:
-    variables:
-     - $CI_SERVER_HOST=="gitlab.cern.ch"
+  rules: 
+    - if: $CI_SERVER_HOST=="gitlab.cern.ch"
   before_script:
     - set -x
     - uname -a
@@ -224,7 +235,7 @@ EDM4HEP-CVMFS:
     - cd $TTOP
 
 .cmake: &cmake
-    - $CMAKE -S . -B BUILD -DCMAKE_INSTALL_PREFIX=$(pwd)/INSTALL -DCMAKE_CXX_FLAGS="-Wpedantic -Wall -Wextra"  -DCMAKE_Fortran_FLAGS="-Wpedantic -Wall -Wextra"  ${STANDARDFLAGS} ${EXTRACMAKEFLAGS} $CACHINGFLAGS
+    - $CMAKE -S . -B BUILD -DCMAKE_INSTALL_PREFIX=$(pwd)/INSTALL -DCMAKE_CXX_FLAGS="${CXXFLAGS:--Wpedantic -Wall -Wextra}" -DCMAKE_Fortran_FLAGS="${FFLAGS:--Wpedantic -Wall -Wextra}"  ${STANDARDFLAGS} ${EXTRACMAKEFLAGS} $CACHINGFLAGS
     - $CMAKE --build BUILD -j 10  --verbose
     - $CMAKE --install BUILD
     - cd BUILD
@@ -234,7 +245,7 @@ EDM4HEP-CVMFS:
 .oldcmake: &oldcmake
     - mkdir -p BUILD
     - cd  BUILD
-    - $CMAKE ..  -DCMAKE_INSTALL_PREFIX=$(pwd)/../INSTALL -DCMAKE_CXX_FLAGS="-Wpedantic -Wall -Wextra" -DCMAKE_Fortran_FLAGS="-Wpedantic -Wall -Wextra"  ${STANDARDFLAGS} ${EXTRACMAKEFLAGS} $CACHINGFLAGS
+    - $CMAKE ..  -DCMAKE_INSTALL_PREFIX=$(pwd)/../INSTALL -DCMAKE_CXX_FLAGS="${CXXFLAGS:--Wpedantic -Wall -Wextra}" -DCMAKE_Fortran_FLAGS="${FFLAGS:--Wpedantic -Wall -Wextra}"  ${STANDARDFLAGS} ${EXTRACMAKEFLAGS} $CACHINGFLAGS
     - make -j 10  SHELL='sh -x'
     - make install
     - $CTEST -j 5 --output-on-failure
@@ -263,6 +274,12 @@ EDM4HEP-CVMFS:
       - *ex
       - *cmake
       - *standalone
+
+.any-cmake-no-standalone: &any-cmake
+  extends: .any
+  script:
+      - *ex
+      - *cmake
 
 .any-oldcmake: &any-oldcmake
   extends: .any
@@ -446,6 +463,24 @@ build_image_Archlinux0:
     - job: check_commit_Archlinux0
 
 ###########################################################################
+Fedora45-GNU-sanitizers:
+  variables:
+    OS: Fedora
+    FREL: 45
+    TOOLSET: GNU
+    CXXFLAGS: "-Wnonnull -fanalyzer -Wpedantic -Wall -Wextra"
+    EXTRACMAKEFLAGS: >-
+      -DHEPMC3_ENABLE_SANITIZERS=ON
+      -DHEPMC3_ENABLE_PYTHON=OFF
+      -DHEPMC3_ENABLE_ROOTIO=OFF
+      -DHEPMC3_ENABLE_PROTOBUFIO=OFF
+      -DHEPMC3_TEST_VALGRIND=OFF       
+    ASAN_OPTIONS: "detect_odr_violation=1:detect_leaks=0"
+    UBSAN_OPTIONS: "print_stacktrace=1:halt_on_error=1"
+  extends: .any-cmake-no-standalone
+  needs:
+    - job: build_image_Fedora45
+
 Fedora45-GNU-pypy:
   variables: { OS: Fedora, FREL: 45, TOOLSET: GNU,  EXTRACMAKEFLAGS: "-DHEPMC3_PYTHON_VERSIONS=3,pypy3"}
   extends: .any-cmake
@@ -679,9 +714,8 @@ cmake_lint:
   image: gitlab-registry.cern.ch/hepmc/hepmc3:${OS}_${FREL}
   needs:
     - job: build_image_Fedora44
-  only:
-    variables:
-     - $CI_SERVER_HOST=="gitlab.cern.ch"
+  rules:
+    - if: $CI_SERVER_HOST=="gitlab.cern.ch"
   script:
     - |
       if ! command -v cmake-lint >/dev/null 2>&1; then
@@ -698,9 +732,8 @@ cmake_format:
   allow_failure: true
   needs:
     - job: build_image_Fedora44
-  only:
-    variables:
-     - $CI_SERVER_HOST=="gitlab.cern.ch"
+  rules: 
+    - if: $CI_SERVER_HOST=="gitlab.cern.ch"
   script:
     - |
       if ! command -v cmake-format >/dev/null 2>&1; then
@@ -713,9 +746,10 @@ Gentoo-Portage:
   stage: packaging
   # TODO remove this mirror
   image: gitlab-registry.cern.ch/hepmc/hepmc3:Gentoo_0
+  rules:
+    - when: on_success
   needs:
     - job: build_image_Gentoo
-
   # We use ccache
   cache:
     key: gentoo-ccache-${CI_COMMIT_REF_SLUG}

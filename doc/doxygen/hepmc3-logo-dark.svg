@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="55" height="55" viewBox="0 0 600 600" role="img" aria-label="HepMC3 dark circular badge logo">
+  <title>HepMC3 — dark badge</title>
+  <circle cx="300" cy="300" r="287" fill="#082746" stroke="#bfe4ff" stroke-width="6"/>
+  <g fill="none" stroke="#bfe4ff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 60 285 L 120 285"/>
+    <path d="M 120 285 C 190 268 228 181 305 161"/>
+    <path d="M 305 161 C 345 135 378 115 416 108"/>
+    <path d="M 305 161 C 353 165 382 178 431 181"/>
+    <path d="M 120 285 C 190 285 238 271 316 265"/>
+    <path d="M 316 265 C 357 244 386 227 431 225"/>
+    <path d="M 316 265 C 357 281 390 295 431 302"/>
+    <path d="M 120 285 C 185 310 226 360 291 379"/>
+    <path d="M 291 379 C 340 360 372 350 418 344"/>
+    <path d="M 291 379 C 339 400 379 411 427 414"/>
+  </g>
+  <circle cx="120" cy="285" r="13" fill="#bfe4ff"/>
+  <circle cx="305" cy="161" r="13" fill="#bfe4ff"/>
+  <circle cx="316" cy="265" r="13" fill="#bfe4ff"/>
+  <circle cx="291" cy="379" r="13" fill="#bfe4ff"/>
+  <circle cx="416" cy="108" r="9" fill="#bfe4ff"/>
+  <circle cx="431" cy="181" r="9" fill="#bfe4ff"/>
+  <circle cx="431" cy="225" r="9" fill="#bfe4ff"/>
+  <circle cx="431" cy="302" r="9" fill="#bfe4ff"/>
+  <circle cx="418" cy="344" r="9" fill="#bfe4ff"/>
+  <circle cx="427" cy="414" r="9" fill="#bfe4ff"/>
+  <text x="300" y="518" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="76" font-weight="bold" letter-spacing="-3" fill="#ffffff">HepMC<tspan fill="#1673eb">3</tspan></text>
+</svg>
