@@ -11,6 +11,8 @@ RUN  yum -y  install  dnf-plugins-core \
                       root-core root root-physics   \
                       && yum -y clean all
 
+RUN  yum -y  install  libasan libubsan && yum -y clean all
+
 RUN                   if [ $(cat /etc/fedora-release  | grep -Eo '[0-9]+') -eq  24 ]; then sed -i 's@message(FATAL_ERROR \"The imported @message(STATUS \"The imported@g' /usr/share/root/cmake/ROOTConfig-targets.cmake ; fi
 RUN                   if [ $(cat /etc/fedora-release  | grep -Eo '[0-9]+') -gt  30 ]; then yum -y  install liburing  liburing-devel; fi && yum -y clean all
 RUN                   if [ $(cat /etc/fedora-release  | grep -Eo '[0-9]+') -gt  32 ]; then yum -y  install python3-zstandard; fi && yum -y clean all
@@ -21,6 +23,7 @@ RUN                   if [ $(cat /etc/fedora-release  | grep -Eo '[0-9]+') -gt  
 RUN                   if [ $(cat /etc/fedora-release  | grep -Eo '[0-9]+') -gt  39 ]; then yum -y  install xxhash xxhash-devel python3-xxhash python3-cramjam python3-fsspec python3-packaging; fi && yum -y clean all
 RUN                   if [ $(cat /etc/fedora-release  | grep -Eo '[0-9]+') -gt  39 ]; then pip install uproot --upgrade --upgrade-strategy only-if-needed; fi 
 RUN                   if [ $(cat /etc/fedora-release  | grep -Eo '[0-9]+') -gt  40 ]; then yum -y  install zlib-ng-compat zlib-ng-compat-devel.x86_64 zlib.x86_64 --skip-unavailable; fi  && yum -y clean all
+RUN                   if [ $(cat /etc/fedora-release  | grep -Eo '[0-9]+') -gt  40 ]; then yum -y  install cmakelang python3-pyyaml  --skip-unavailable; fi  && yum -y clean all
 
 # cat /etc/fedora-release | grep -Eo '[0-9]+'
 # 22 -- cmake is too old, no libzstd libzstd-devel
