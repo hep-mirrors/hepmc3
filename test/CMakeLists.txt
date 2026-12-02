@@ -133,7 +133,7 @@ set( HepMC_root_tests
         )
 
 set( HepMC_search_tests
-        testSearch1
+        testSearch4
         )
 if (WIN32)
   set( HepMC_protobuf_tests )
