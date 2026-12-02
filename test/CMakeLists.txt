@@ -182,13 +182,15 @@ set( HepMC_tests
         testIO7
         testIO8
         testIO11
+        testIO12
+        testIO13
         testIO30
         testIO31
         testIO42
         testIO43
         testIO44
         testIO45
-#         testIO16
+#       testIO46
         testIO47
         testReaderFactory1
         testSingleVertexHepMC2
