@@ -349,8 +349,8 @@ if (HEPMC3_INSTALL_INTERFACES)
        COMPONENT devel
    )
 
-   target_include_directories(HepMC3_Pythia6ToHepMC3 INTERFACE $<INSTALL_INTERFACE:${INTERFACES_INSTALL_DIR}/pythia6/include/Pythia6>)
-   install(TARGETS HepMC3_Pythia6ToHepMC3
+   target_include_directories(Pythia6ToHepMC3 INTERFACE $<INSTALL_INTERFACE:${INTERFACES_INSTALL_DIR}/pythia6/include/Pythia6>)
+   install(TARGETS Pythia6ToHepMC3
            EXPORT HepMC3Targets
            COMPONENT devel
            INCLUDES DESTINATION ${INTERFACES_INSTALL_DIR}/pythia6/include/Pythia6
