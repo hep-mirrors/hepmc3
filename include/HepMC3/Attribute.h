@@ -1200,9 +1200,8 @@ public:
     /** @brief Implementation of Attribute::from_string */
     bool from_string(const string &att) override {
         size_t posb = att.find_first_not_of(' ');
-        for (;;)
+        while (posb != std::string::npos)
         {
-            if (posb == std::string::npos) break;
             size_t pose = att.find_first_of(' ', posb);
             m_val.push_back(att.substr(posb, pose - posb));
             posb = att.find_first_not_of(' ', pose);
