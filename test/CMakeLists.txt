@@ -177,6 +177,7 @@ set( HepMC_tests
         testOrder
         testVertexAttributes
         testSherpa140Crash
+        testLHEPDF
          )
 
 set(HepMC_unix_tests testReaderFactory5)

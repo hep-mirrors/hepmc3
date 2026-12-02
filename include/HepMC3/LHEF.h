@@ -1588,6 +1588,8 @@ struct PDFInfo : public TagBase {
     getattr("p2", p2);
     getattr("x1", x1);
     getattr("x2", x2);
+    std::istringstream iss(tag.contents);
+    if ( ! ( iss >> xf1 >> xf2 ) ) xf1 = xf2 = -1.0;
   }
 
   /**

@@ -8,6 +8,7 @@ This file lists the core contributors to HepMC since version 1.
 - Dmitri Konstantinov
 - Leif Lonnblad
 - James Monk
+- Alexander Puck Neuwirth
 - Tomasz Przedzinski
 - Witold Pokorski
 - Andrii Verbytskyi
