@@ -6,7 +6,7 @@
 #include "HepMC3/GenEvent.h"
 #include "HepMC3/ReaderAscii.h"
 #include "HepMC3/WriterAscii.h"
-#include "HepMC3/ReaderOSCAR1999.h"
+#include "HepMC3/ReaderOSCAR2013.h"
 #include "HepMC3/WriterOSCAR1997.h"
 #include "HepMC3/WriterAsciiHepMC2.h"
 #include "HepMC3/Print.h"
@@ -14,9 +14,9 @@
 using namespace HepMC3;
 int main()
 {
-    ReaderOSCAR1999 inputA("inputIO17.oscar1999A");
+    ReaderOSCAR2013 inputA("inputIO44.oscar2013A");
     if(inputA.failed()) return 1;
-    WriterAscii       outputA("frominputIO17.hepmc");
+    WriterAscii       outputA("frominputIO44.hepmc");
     if(outputA.failed()) return 2;
     while( !inputA.failed() )
     {
@@ -33,7 +33,7 @@ int main()
     outputA.close();
 
 
-    ReaderAscii inputB("frominputIO17.hepmc");
+    ReaderAscii inputB("frominputIO44.hepmc");
     if(inputB.failed()) return 3;
     std::shared_ptr<WriterOSCAR1997>       outputB = nullptr;
     while( !inputB.failed() )
@@ -44,7 +44,7 @@ int main()
             printf("End of file reached. Exit.\n");
             break;
         }
-        if (!outputB)     outputB = std::make_shared<WriterOSCAR1997>("fromfrominputIO17.oscar1997A", evt.run_info());
+        if (!outputB)     outputB = std::make_shared<WriterOSCAR1997>("fromfrominputIO44.oscar1997A", evt.run_info());
         if(outputB->failed()) return 4;
         outputB->write_event(evt);
         evt.clear();

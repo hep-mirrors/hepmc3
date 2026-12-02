@@ -14,9 +14,9 @@
 using namespace HepMC3;
 int main()
 {
-    ReaderOSCAR2013 inputA("inputIO15.oscar2013A");
+    ReaderOSCAR2013 inputA("inputIO45.oscar2013A");
     if(inputA.failed()) return 1;
-    WriterAscii       outputA("frominputIO15.hepmc");
+    WriterAscii       outputA("frominputIO45.hepmc");
     if(outputA.failed()) return 2;
     while( !inputA.failed() )
     {
@@ -33,7 +33,7 @@ int main()
     outputA.close();
 
 
-    ReaderAscii inputB("frominputIO15.hepmc");
+    ReaderAscii inputB("frominputIO45.hepmc");
     if(inputB.failed()) return 3;
     std::shared_ptr<WriterOSCAR2013>       outputB = nullptr;
     while( !inputB.failed() )
@@ -44,7 +44,7 @@ int main()
             printf("End of file reached. Exit.\n");
             break;
         }
-        if (!outputB)     outputB = std::make_shared<WriterOSCAR2013>("fromfrominputIO15.oscar2013A", evt.run_info());
+        if (!outputB)     outputB = std::make_shared<WriterOSCAR2013>("fromfrominputIO45.oscar2013A", evt.run_info());
         if(outputB->failed()) return 4;
         outputB->write_event(evt);
         evt.clear();
