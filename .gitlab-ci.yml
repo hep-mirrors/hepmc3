@@ -1,3 +1,13 @@
+default:
+  interruptible: true
+
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_OPEN_MERGE_REQUESTS && $CI_COMMIT_BRANCH'
+      when: never
+    - when: always
+
 variables:
   DOCKER_DRIVER: overlay2
   STANDARDFLAGS: -DHEPMC3_TEST_VALGRIND=ON  -DHEPMC3_ENABLE_PROTOBUFIO:BOOL=ON -DHEPMC3_ENABLE_ROOTIO:BOOL=ON -DHEPMC3_BUILD_EXAMPLES:BOOL=ON -DHEPMC3_ENABLE_TEST:BOOL=ON -DHEPMC3_TEST_VALGRIND:BOOL=ON -DHEPMC3_ENABLE_PYTHON:BOOL=ON -DHEPMC3_INSTALL_INTERFACES:BOOL=ON -DCMAKE_EXPORT_COMPILE_COMMANDS:BOOL=ON -DHEPMC3_BUILD_DOCS:BOOL=ON  -DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON 
@@ -6,36 +16,45 @@ stages:
   - changelog
   - check_if_dockerfile_updated
   - build_docker_image
+  - lint
   - build
   - LCG
+  - packaging
 ########################################################################
 
 changelog_check:
   stage: changelog
   image: gitlab-registry.cern.ch/sft/docker/alma9-core:latest
+  allow_failure: true
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      changes:
+        - ChangeLog
+        - CHANGELOG.md
+      variables:
+        CHANGELOG_CHANGED: "true"
       when: always
     - if: '$CI_MERGE_REQUEST_IID'
       when: always
   script:
     - |
-      if [ -n "${CI_MERGE_REQUEST_TARGET_BRANCH_NAME}" ]; then
-        git fetch --no-tags origin "${CI_MERGE_REQUEST_TARGET_BRANCH_NAME}" --depth=1
-        if git diff --name-only "origin/${CI_MERGE_REQUEST_TARGET_BRANCH_NAME}"...HEAD -- ChangeLog | grep -q .; then
-          echo "Changelog entry present."
-        else
-          echo "ERROR: Merge requests must include a ChangeLog entry before they are Ready."
-          exit 1
-        fi
+      if [ "${CHANGELOG_CHANGED:-}" = "true" ]; then
+        echo "This merge request changes the change log."
       else
-        echo "Not a merge request pipeline; skipping changelog enforcement."
+        case ",${CI_MERGE_REQUEST_LABELS:-}," in
+          *,skip-changelog,*)
+            echo "This merge request has the skip-changelog label, so no change-log change is needed."
+            ;;
+          *)
+            echo "ERROR: Add a change-log entry, or add the skip-changelog label if no entry is needed."
+            exit 1
+            ;;
+        esac
       fi
 
 LCG_x86_64-alma9:
-  only:
-    variables:
-     - $CI_SERVER_HOST=="gitlab.cern.ch"
+  rules: 
+    - if: $CI_SERVER_HOST=="gitlab.cern.ch"
   image: gitlab-registry.cern.ch/sft/docker/alma9-core:latest
   tags:
     - k8s-cvmfs
@@ -99,9 +118,8 @@ LCG_x86_64-alma9:
       ctest -j 5 --output-on-failure
 
 EDM4HEP-CVMFS:
-  only:
-    variables:
-     - $CI_SERVER_HOST=="gitlab.cern.ch"
+  rules: 
+    - if: $CI_SERVER_HOST=="gitlab.cern.ch"
   image: gitlab-registry.cern.ch/sft/docker/alma9-core:latest
   tags:
     - k8s-cvmfs
@@ -113,7 +131,7 @@ EDM4HEP-CVMFS:
       export LARG=" "
       export LARG="$LARG "-DHEPMC3_ENABLE_EDM4HEP:BOOL=ON
       py_major_v=$(python -c 'import sys; print(sys.version_info.major)')
-      py_minor_v=$(python -c 'import sys; print(sys.version_info.minor)')      
+      py_minor_v=$(python -c 'import sys; print(sys.version_info.minor)')
       export LARG="$LARG "-DHEPMC3_Python_SITEARCH${py_major_v}${py_minor_v}=$(pwd)/install/lib/python${py_major_v}.${py_minor_v}/site-packages
       mkdir BUILD
       cd BUILD
@@ -129,6 +147,8 @@ EDM4HEP-CVMFS:
   image:
         name: alpine/git
         entrypoint: [""]
+  rules:
+    - when: on_success
   script:
         - rm -rf todo-$OS'_'$FREL.txt
         - export SUFFIX=
@@ -155,6 +175,8 @@ EDM4HEP-CVMFS:
   image:
         name: gcr.io/kaniko-project/executor:debug
         entrypoint: [""]
+  rules:
+    - when: on_success
   script:
         - echo $CI_REGISTRY_IMAGE:$OS_$FREL $CI_PROJECT_DIR
         - echo "{\"auths\":{\"$CI_REGISTRY\":{\"username\":\"$CI_REGISTRY_USER\",\"password\":\"$CI_REGISTRY_PASSWORD\"}}}" > /kaniko/.docker/config.json
@@ -166,9 +188,8 @@ EDM4HEP-CVMFS:
 .any: &any
   image: gitlab-registry.cern.ch/hepmc/hepmc3:${OS}_${FREL}
   stage: build
-  only:
-    variables:
-     - $CI_SERVER_HOST=="gitlab.cern.ch"
+  rules: 
+    - if: $CI_SERVER_HOST=="gitlab.cern.ch"
   before_script:
     - set -x
     - uname -a
@@ -184,11 +205,11 @@ EDM4HEP-CVMFS:
     - cp -r INSTALL/share/doc/HepMC3/examples STANDALONE
     - cd STANDALONE/examples
     - $CMAKE -S . -B BUILD -DUSE_INSTALLED_HEPMC3=ON -DHepMC3_DIR=$TTOP/INSTALL/share/HepMC3/cmake/
-    - $CMAKE --build BUILD 
+    - $CMAKE --build BUILD
     - cd $TTOP
     - cd python
     - $CMAKE -S . -B BUILD -DUSE_INSTALLED_HEPMC3=ON -DHepMC3_DIR=$TTOP/INSTALL/share/HepMC3/cmake/ -DHEPMC3_ENABLE_TEST=ON $CACHINGFLAGS
-    - $CMAKE --build BUILD 
+    - $CMAKE --build BUILD
     - cd BUILD
     - $CTEST -j 5 --output-on-failure
     - cd $TTOP
@@ -199,7 +220,7 @@ EDM4HEP-CVMFS:
     - cp -r INSTALL/share/doc/HepMC3/examples STANDALONE
     - cd STANDALONE/examples
     - mkdir -p BUILD
-    - cd BUILD 
+    - cd BUILD
     - $CMAKE .. -DUSE_INSTALLED_HEPMC3=ON -DHepMC3_DIR=$TTOP/INSTALL/share/HepMC3/cmake/
     - make -j 4
     - cd $TTOP
@@ -207,24 +228,24 @@ EDM4HEP-CVMFS:
     - export TTOP=$(pwd)
     - cd python
     - mkdir -p BUILD
-    - cd BUILD 
+    - cd BUILD
     - $CMAKE .. -DUSE_INSTALLED_HEPMC3=ON -DHepMC3_DIR=$TTOP/INSTALL/share/HepMC3/cmake/ -DHEPMC3_ENABLE_TEST=ON $CACHINGFLAGS
     - make -j 4
     - $CTEST -j 5 --output-on-failure
     - cd $TTOP
 
 .cmake: &cmake
-    - $CMAKE -S . -B BUILD -DCMAKE_INSTALL_PREFIX=$(pwd)/INSTALL -DCMAKE_CXX_FLAGS="-Wpedantic -Wall -Wextra"  -DCMAKE_Fortran_FLAGS="-Wpedantic -Wall -Wextra"  ${STANDARDFLAGS} ${EXTRACMAKEFLAGS} $CACHINGFLAGS
+    - $CMAKE -S . -B BUILD -DCMAKE_INSTALL_PREFIX=$(pwd)/INSTALL -DCMAKE_CXX_FLAGS="${CXXFLAGS:--Wpedantic -Wall -Wextra}" -DCMAKE_Fortran_FLAGS="${FFLAGS:--Wpedantic -Wall -Wextra}"  ${STANDARDFLAGS} ${EXTRACMAKEFLAGS} $CACHINGFLAGS
     - $CMAKE --build BUILD -j 10  --verbose
     - $CMAKE --install BUILD
     - cd BUILD
     - $CTEST -j 5 --output-on-failure
     - cd ..
-    
+
 .oldcmake: &oldcmake
     - mkdir -p BUILD
     - cd  BUILD
-    - $CMAKE ..  -DCMAKE_INSTALL_PREFIX=$(pwd)/../INSTALL -DCMAKE_CXX_FLAGS="-Wpedantic -Wall -Wextra" -DCMAKE_Fortran_FLAGS="-Wpedantic -Wall -Wextra"  ${STANDARDFLAGS} ${EXTRACMAKEFLAGS} $CACHINGFLAGS
+    - $CMAKE ..  -DCMAKE_INSTALL_PREFIX=$(pwd)/../INSTALL -DCMAKE_CXX_FLAGS="${CXXFLAGS:--Wpedantic -Wall -Wextra}" -DCMAKE_Fortran_FLAGS="${FFLAGS:--Wpedantic -Wall -Wextra}"  ${STANDARDFLAGS} ${EXTRACMAKEFLAGS} $CACHINGFLAGS
     - make -j 10  SHELL='sh -x'
     - make install
     - $CTEST -j 5 --output-on-failure
@@ -254,6 +275,12 @@ EDM4HEP-CVMFS:
       - *cmake
       - *standalone
 
+.any-cmake-no-standalone: &any-cmake
+  extends: .any
+  script:
+      - *ex
+      - *cmake
+
 .any-oldcmake: &any-oldcmake
   extends: .any
   script:
@@ -272,6 +299,14 @@ EDM4HEP-CVMFS:
 
 ###########################################################################
 #Check commit messages
+check_commit_Fedora45:
+  variables: { OS: Fedora, FREL: 45}
+  extends: .check_commit
+
+check_commit_Gentoo:
+  variables: { OS: Gentoo, FREL: 0}
+  extends: .check_commit
+
 check_commit_Fedora44:
   variables: { OS: Fedora, FREL: 44}
   extends: .check_commit
@@ -330,6 +365,19 @@ check_commit_Archlinux0:
 
 ###########################################################################
 #Build images
+build_image_Fedora45:
+  variables: { OS: Fedora, FREL: 45}
+  extends: .build_image
+  needs:
+    - job: check_commit_Fedora45
+
+build_image_Gentoo:
+  timeout: 2h
+  variables: { OS: Gentoo, FREL: 0}
+  extends: .build_image
+  needs:
+    - job: check_commit_Gentoo
+
 build_image_Fedora44:
   variables: { OS: Fedora, FREL: 44}
   extends: .build_image
@@ -389,7 +437,7 @@ build_image_CentOS10:
   extends: .build_image
   needs:
     - job: check_commit_CentOS10
-    
+
 build_image_CentOS9:
   variables: { OS: CentOS, FREL: 9}
   extends: .build_image
@@ -415,11 +463,41 @@ build_image_Archlinux0:
     - job: check_commit_Archlinux0
 
 ###########################################################################
+Fedora45-GNU-sanitizers:
+  variables:
+    OS: Fedora
+    FREL: 45
+    TOOLSET: GNU
+    CXXFLAGS: "-Wnonnull -fanalyzer -Wpedantic -Wall -Wextra"
+    EXTRACMAKEFLAGS: >-
+      -DHEPMC3_ENABLE_SANITIZERS=ON
+      -DHEPMC3_ENABLE_PYTHON=OFF
+      -DHEPMC3_ENABLE_ROOTIO=OFF
+      -DHEPMC3_ENABLE_PROTOBUFIO=OFF
+      -DHEPMC3_TEST_VALGRIND=OFF       
+    ASAN_OPTIONS: "detect_odr_violation=1:detect_leaks=0"
+    UBSAN_OPTIONS: "print_stacktrace=1:halt_on_error=1"
+  extends: .any-cmake-no-standalone
+  needs:
+    - job: build_image_Fedora45
+
+Fedora45-GNU-pypy:
+  variables: { OS: Fedora, FREL: 45, TOOLSET: GNU,  EXTRACMAKEFLAGS: "-DHEPMC3_PYTHON_VERSIONS=3,pypy3"}
+  extends: .any-cmake
+  needs:
+    - job: build_image_Fedora45
+
+Gentoo-GNU:
+  variables: { OS: Gentoo, FREL: 0, TOOLSET: GNU, EXTRACMAKEFLAGS: -DHEPMC3_ENABLE_PROTOBUFIO=OFF}
+  extends: .any-cmake
+  needs:
+    - job: build_image_Gentoo
+
 Fedora44-GNU-pypy:
   variables: { OS: Fedora, FREL: 44, TOOLSET: GNU,  EXTRACMAKEFLAGS: "-DHEPMC3_PYTHON_VERSIONS=3,pypy3"}
   extends: .any-cmake
   needs:
-    - job: build_image_Fedora44
+    - job: build_image_Gentoo
 
 Fedora41-GNU:
   variables: { OS: Fedora, FREL: 41, TOOLSET: GNU,  EXTRACMAKEFLAGS: }
@@ -574,7 +652,40 @@ CentOS10-GNU-cmake-ranges:
   script:
       - *excmake
       - *cmake
-      - *standalone  
+      - *standalone
+
+
+# Build with the latest CMake release. CMake and all the dependencies come from
+# conda-forge (CI/conda-forge/pixi.toml) and are not locked, so this job follows
+# new CMake 4 releases without edits and tests the upper end of the policy range
+# given to cmake_minimum_required.
+conda-forge-GNU-cmake-latest:
+  variables: { OS: conda-forge, FREL: latest, TOOLSET: GNU,  EXTRACMAKEFLAGS: }
+  extends: .any
+  # Pull the image through the cache of the CERN registry.
+  # cf. https://kubernetes.docs.cern.ch/docs/registry/quickstart/#pull-through-caches
+  image: registry.cern.ch/ghcr.io/prefix-dev/pixi:latest
+  # The environment is not locked, so a new release of any dependency can break this job.
+  allow_failure: true
+  script:
+      # CMake rejects include directories of imported targets (e.g. ROOT) that are inside
+      # the source directory, so the environment cannot be in the default CI/conda-forge/.pixi.
+      - pixi config set --global detached-environments true
+      - eval "$(pixi shell-hook --manifest-path CI/conda-forge/pixi.toml)"
+      # FindPythia8.cmake looks in /usr unless told otherwise.
+      - export PYTHIA8_ROOT_DIR=$CONDA_PREFIX
+      - *ex
+      - *cmake
+      - *standalone
+
+
+# The same build on linux-aarch64. Pixi selects the platform of the runner.
+conda-forge-aarch64-GNU-cmake-latest:
+  extends: conda-forge-GNU-cmake-latest
+  # OS is part of the cache key, so the two architectures do not share a ccache.
+  variables: { OS: conda-forge-aarch64 }
+  tags:
+    - k8s-arm
 
 
 CentOS10-GNU-oldcmake-ranges:
@@ -596,3 +707,75 @@ CentOS10-GNU-oldcmake-ranges:
       - *oldcmake
       - *oldstandaloneexamples
       - *oldstandalonepython
+
+cmake_lint:
+  stage: lint
+  variables: { OS: Fedora, FREL: 44 }
+  image: gitlab-registry.cern.ch/hepmc/hepmc3:${OS}_${FREL}
+  needs:
+    - job: build_image_Fedora44
+  rules:
+    - if: $CI_SERVER_HOST=="gitlab.cern.ch"
+  script:
+    - |
+      if ! command -v cmake-lint >/dev/null 2>&1; then
+        echo "cmake-lint is not available, skipping."
+        exit 0
+      fi
+      git ls-files -z -- 'CMakeLists.txt' '*/CMakeLists.txt' '*.cmake' '*.cmake.in' | xargs -0 cmake-lint
+
+# Non-blocking until the tree is reformatted once with `cmake-format -i`.
+cmake_format:
+  stage: lint
+  variables: { OS: Fedora, FREL: 44 }
+  image: gitlab-registry.cern.ch/hepmc/hepmc3:${OS}_${FREL}
+  allow_failure: true
+  needs:
+    - job: build_image_Fedora44
+  rules: 
+    - if: $CI_SERVER_HOST=="gitlab.cern.ch"
+  script:
+    - |
+      if ! command -v cmake-format >/dev/null 2>&1; then
+        echo "cmake-format is not available, skipping."
+        exit 0
+      fi
+      git ls-files -z -- 'CMakeLists.txt' '*/CMakeLists.txt' '*.cmake' '*.cmake.in' | xargs -0 cmake-format --check
+
+Gentoo-Portage:
+  stage: packaging
+  # TODO remove this mirror
+  image: gitlab-registry.cern.ch/hepmc/hepmc3:Gentoo_0
+  rules:
+    - when: on_success
+  needs:
+    - job: build_image_Gentoo
+  # We use ccache
+  cache:
+    key: gentoo-ccache-${CI_COMMIT_REF_SLUG}
+    fallback_keys:
+      - gentoo-ccache-${CI_DEFAULT_BRANCH}
+      - gentoo-ccache-default
+    paths:
+      - .ccache/
+    policy: pull-push
+
+  script:
+    - |
+
+      # CCACHE config, we use it here, because we recompile the same package multiple times with different USE flags
+      install -d -o portage -g portage "$CI_PROJECT_DIR/.ccache"
+      printf 'FEATURES="${FEATURES} ccache"\n' >> /etc/portage/make.conf
+      printf 'CCACHE_DIR="%s"\n' "$CI_PROJECT_DIR/.ccache" >> /etc/portage/make.conf
+      printf 'CCACHE_SIZE="2G"\n' >> /etc/portage/make.conf
+
+      # Obtain changes in the merge request or empty
+      if [[ -n "$CI_MERGE_REQUEST_DIFF_BASE_SHA" ]]; then
+        git diff "$CI_MERGE_REQUEST_DIFF_BASE_SHA"...HEAD > /tmp/hepmc.patch
+      else
+        : > /tmp/hepmc.patch
+      fi
+
+
+      # Run the tests
+      pkg-testing-tool -asu -adu --append-emerge "-q -g --usepkg-exclude 'sci-physics/hepmc' --autounmask=y --autounmask-write --autounmask-continue --autounmask-use=y --autounmask-backtrack=y" --test-feature-scope force --extra-env-file 'test.conf' -p =sci-physics/hepmc-9999 --patch /tmp/hepmc.patch

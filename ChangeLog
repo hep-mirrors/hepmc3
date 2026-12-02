@@ -1,38 +1,94 @@
 --------------------------  HepMC3.3.2 --------------------------
+2026-11-27 Andrii Verbytskyi
+  *  Protect against null pointer dereference in parents_ and children_
+2026-12-01 Andrii Verbytskyi
+  * Added Alexander to the Author list
+2026-12-01 Andrii Verbytskyi
+  * Cmake cleanup: stricter installation logic and removal of useless flags.
+2026-11-27 Andrii Verbytskyi
+  * Edit LHEFAttributes.cc to protect against null pointer dereference.
+  * Protect against null pointer dereference in search classes.
+  * Fix behaviour of deduce_reader for missing files and compression activated
+2026-11-30 Andrii Verbytskyi
+  * Edit ReaderAsciiHepMC2.cc to treat random seeds consistently as long int.
+  * Explicitly initialize raw pointer class members to nullptr to avoid UB 
+2026-11-30 Andrii Verbytskyi
+  * Fix UB and add tests for the UB in the Attributes
+  *  Edit ReaderAscii.cc to prevent reading past string end if the string ends with '\' 
+2026-11-30 Andrii Verbytskyi
+  * Edit LHEF.h to parse xf1/xf2.
+2026-10-06 Andrii Verbytskyi
+  * Improvements of CMake: linting and fixes of typos
+2026-11-26 Dmitri Konstantinov
+  * Fix a crash in ReaderRootTree and ReaderRoot when ROOT cannot open the file, for example a wrong or not accessible root:// path. deduce_reader now returns nullptr in this case, as it does for a missing local file.
+2026-11-25 Dmitri Konstantinov
+  * Fix parsing of UIntAttribute, ULongAttribute and ULongLongAttribute so values are always read as decimal.
+2026-11-25 Dmitri Konstantinov
+  * Fix two typos in HepMCCompatibility.h: in the HepMC2 to HepMC3 conversion the phi polarization attribute was filled with theta, and in the HepMC3 to HepMC2 conversion colour flow 3 took its value from flow2.
+2026-10-16 Juan Miguel Carceller
+  * Fix GenEvent::set_units to convert the event position when changing length units.
+2026-10-01 Matthew Feickert
+  * Allow for CMake policies to be in the range `3.10...4.4` for all uses of `cmake_minimum_required` with a policy range.
+2026-10-02 Matthew Feickert
+  * Add a CI job that builds with the latest CMake release from conda-forge.
+2026-09-29 Andrii Verbytskyi
+  * Add comments/documentation to C++ tests.
+2026-10-01 Andy Buckley
+  * Add rudimentary testing that the HepMC3-config script does not crash.
+2026-09-26 Andy Buckley
+  * Make the translation of LHE weight structure to HepMC weight names more compliant with the arXiv:2203.08230 standard and downstream tools.
+2026-09-22 Andrii Verbytskyi
+  * Added Fedora45 jobs to CI.
+  * Added Fedora45 to CI
+2026-09-25 Andrii Verbytskyi
+  * Add examples/convert_example_LHEF, the LHEF counterpart of examples/convert_example  to convert between (potentially multiple) LHEf foramts.
+2026-09-28 Andrii Verbytskyi
+2026-09-28,2026-09-30 Andrii Verbytskyi
+  * Add documentation to Python tests
+  * Add comments/documentation to C++ tests.
+2026-09-24 Andrii Verbytskyi
+  * Update the logic of defining the C++ standard for each component.
+2026-09-24 Dmitri Konstantinov
+  * Fix reading event positions in ReaderAscii by skipping the `@` marker.
+  * Reset the event position before each read to avoid keeping the previous event's position.
+  * Report event-header parsing errors instead of returning an empty event as a success.
+  * Add `ReaderAscii` tests for event positions, position reset, invalid headers, and read/write round trips.
+2026-09-19 Alexander Puck Neuwirth
+  * Add CI for Gentoo linux which tests the CMake configuration randomly.
+2026-09-10 Andrii Verbytskyi
+  * Update installation of Python metadata.
+2026-09-12 Andrii Verbytskyi
+  * Add pybind11 v3.1.0  headers as a separate directory to support the newest Python. Move the old headers of v2.12.0 into a separate directory.
 2026-09-01 Andrii Verbytskyi
   * Add Python compressed I/O helpers `ReaderGZ` and `WriterGZ` for binding compressed input/output streams through Python compression modules.
   * Increase default `pystreambuf` buffer size to improve performance for Python-based compressed stream I/O.
   * Add `python/test/test_IO8.py` and `python/test/inputIO8.hepmc` to validate gzip round-trip support and install the new test.
 2026-09-10 Leif Lonnblad
-  * Fix LHEF header init weight confusion
+  * Fix LHEF header init weight confusion.
 2026-09-07 Andrii Verbytskyi
-  * Avoid potentially empty  tag in Reader in LHEF.h
+  * Avoid potentially empty tag in `Reader` in `LHEF.h`.
 2026-09-03 Andrii Verbytskyi
-  * Implement suggestions from clang-tidy for tests.
-2026-09-03 Andrii Verbytskyi
-  * Follow suggestions of clang-tidy in examples.
-2026-09-03 Andrii Verbytskyi
-  * Follow suggestions of clang-tidy in the core library.
+  * Implement suggestions from `clang-tidy` for tests, examples, and the core library.
 2026-09-04 Andrii Verbytskyi
-  * Fixes to doxygen setup.
+  * Fixes to Doxygen setup.
 2026-09-02 Andrii Verbytskyi
-  * CMake fixes: Fix the way ENVORONMENT is set in tests, use canonical name for components in CMake config, checks for c++29
+  * CMake fixes: Fix the way `ENVIRONMENT` is set in tests, use canonical name for components in CMake config, checks for C++29.
 2026-09-02 Andrii Verbytskyi
-  * Add Python bindings for ReaderMT and its multithreaded event-reading support.
-  * Add a GitLab CI rule to require a ChangeLog entry before a merge request is considered ready.
+  * Add Python bindings for `ReaderMT` and its multithreaded event-reading support.
+  * Add a GitLab CI rule to require a `ChangeLog` entry before a merge request is considered ready.
 2025-10-02 Alexander Puck Neuwirth
-  * Fixes for ReaderLHEF to properly report beams from LHE init block instead of first particles in event record.
-    Further an error is raised now if there are fewer particles than beams in the event.
+  * Fixes for `ReaderLHEF` to properly report beams from LHE init block instead of first particles in event record.
+    Now raise an error if there are fewer particles than beams in the event.
 2025-07-11 Andrii Verbytskyi
-  * Require cmake>3.10 and allow for cmake policies to be in range that correspond 3.10.0...4.0.3. Add cmake version testing in CI.
-  * Thanks to  Matthew Feickert and Henry Schreiner.
+  * Allow for CMake policies to be in the range `3.10.0...4.0.3`. Add CMake version testing in CI.
+  * Thanks to Matthew Feickert and Henry Schreiner.
 2024-04-11 Luke Pickering
-  * Tweaks ReaderAscii logic to be more flexible about the number of space characters
+  * Tweak `ReaderAscii` logic to be more flexible about the number of space characters
 
 --------------------------  HepMC3.3.1 --------------------------
 
 2024-02-27 Andrii Verbytskyi
-         * Require cmake>3.10 for compatibility with cmake4.
+         * Require cmake > 3.10 for compatibility with cmake4.
            Thanks to Mattias Ellert
 	 * Multiple bugfixes and improvements.
            Mattias Ellert, Matthew Feickert

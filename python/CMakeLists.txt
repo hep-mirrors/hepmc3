@@ -1,6 +1,6 @@
 #project(pyHepMC3 CXX)
 #Should be fixed
-cmake_minimum_required(VERSION 3.10.0...4.0.3)
+cmake_minimum_required(VERSION 3.10...4.4)
 if(${CMAKE_VERSION} VERSION_LESS "3.14.00")
   SET_PROPERTY (GLOBAL PROPERTY CMAKE_ROLE "PROJECT")
 endif()
@@ -28,7 +28,7 @@ if (USE_INSTALLED_HEPMC3)
     list(APPEND CMAKE_PREFIX_PATH $ENV{ROOTSYS})
     list(APPEND CMAKE_PREFIX_PATH ${ROOT_DIR})
     find_package(ROOT REQUIRED COMPONENTS Core RIO Tree)
-    if(ROOT_FOUND)  
+    if(ROOT_FOUND)
       message(STATUS "HepMC3 python: ROOT_FOUND=${ROOT_FOUND}")
       message(STATUS "HepMC3 python: ROOT_USE_FILE=${ROOT_USE_FILE}")
       message(STATUS "HepMC3 python: ROOT_INCLUDE_DIRS=${ROOT_INCLUDE_DIRS}")
@@ -41,31 +41,30 @@ if (USE_INSTALLED_HEPMC3)
       endif()
       add_definitions(-DHEPMC3_ROOTIO)
 # Use ROOT_CXX_STANDARD if defined, otherwise deduce from ROOT_CXX_FLAGS
-      if(DEFINED ROOT_CXX_STANDARD)
-        set(HEPMC3_CXX_STANDARD ${ROOT_CXX_STANDARD})
-      else()
+      if(NOT DEFINED ROOT_CXX_STANDARD)
         string(REPLACE " " ";" ROOT_CXX_FLAGS_LIST ${ROOT_CXX_FLAGS})
+        set(ROOT_CXX_STANDARD ${HEPMC3_CXX_STANDARD})
         foreach(fl ${ROOT_CXX_FLAGS_LIST})
           if ("${fl}" MATCHES   ".*\\+\\+14$" OR "${fl}" MATCHES   ".*\\+\\+1y$" )
-            set(HEPMC3_CXX_STANDARD 14)
+            set(ROOT_CXX_STANDARD 14)
           endif()
           if ("${fl}" MATCHES   ".*\\+\\+17$" OR "${fl}" MATCHES   ".*\\+\\+1z$" )
-            set(HEPMC3_CXX_STANDARD 17)
+            set(ROOT_CXX_STANDARD 17)
           endif()
           if ("${fl}" MATCHES   ".*\\+\\+20$" OR "${fl}" MATCHES   ".*\\+\\+2a$" )
-            set(HEPMC3_CXX_STANDARD 20)
+            set(ROOT_CXX_STANDARD 20)
           endif()
           if ("${fl}" MATCHES   ".*\\+\\+23$" OR "${fl}" MATCHES   ".*\\+\\+2b$" )
-            set(HEPMC3_CXX_STANDARD 23)
+            set(ROOT_CXX_STANDARD 23)
           endif()
           if ("${fl}" MATCHES   ".*\\+\\+26$" OR "${fl}" MATCHES   ".*\\+\\+2c$" )
-            set(HEPMC3_CXX_STANDARD 26)
+            set(ROOT_CXX_STANDARD 26)
           endif()
           if ("${fl}" MATCHES   ".*\\+\\+29$" OR "${fl}" MATCHES   ".*\\+\\+2d$" )
-            set(HEPMC3_CXX_STANDARD 29)
-          endif()          
+            set(ROOT_CXX_STANDARD 29)
+          endif()
           set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${fl}")
-        endforeach(fl ${ROOT_CXX_FLAGS_LIST})
+        endforeach()
       endif()
     endif()
   endif()
@@ -102,8 +101,9 @@ else()
   set (HEPMC3_LOADABLE_LIBRARIES_DIR ${PROJECT_BINARY_DIR}/outputs/${CMAKE_INSTALL_LIBDIR}/)
 endif()
 foreach(fl ${${CMAKE_CXX_COMPILER_ID}_CXX_FLAGS_TO_CHECK})
-  CHECK_CXX_COMPILER_FLAG(${fl} CXX_COMPILER_SUPPORTS_${fl})
-    if(CXX_COMPILER_SUPPORTS_${fl})
+  string(MAKE_C_IDENTIFIER "CXX_COMPILER_SUPPORTS_${fl}" flag_var)
+  check_cxx_compiler_flag(${fl} ${flag_var})
+    if(${flag_var})
       set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${fl}")
     endif()
 endforeach()
@@ -132,16 +132,18 @@ set_source_files_properties(${autoBN} ${autoBNrootIO} ${autoBNsearch} ${autoBNpr
 
 foreach(_comp IN ITEMS " " ${HEPMC3_COMPONENTS})
   if (${_comp} STREQUAL " ")
-    set(_dotcomp "") 
+    set(_dotcomp "")
   else()
-    set(_dotcomp ".${_comp}")   
+    set(_dotcomp ".${_comp}")
   endif()
-  configure_file("pyHepMC3${_dotcomp}.egg-info.in" "pyHepMC3${_dotcomp}.egg-info" IMMEDIATE @ONLY)
+  configure_file("pyHepMC3${_dotcomp}.metadata.in" "pyHepMC3${_dotcomp}.metadata" IMMEDIATE @ONLY)
+  file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/pyHepMC3${_dotcomp}.record" "" )
+  file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/pyHepMC3${_dotcomp}.installer" "cmake\n")
 endforeach()
 if (RERUN_BINDER AND ${CMAKE_CXX_COMPILER_ID} MATCHES "GNU")
   find_program (BINDER binder HINTS $ENV{HOME}/bin /usr/bin)
 
-  execute_process(COMMAND ${BINDER} --version OUTPUT_VARIABLE BINDER_VERSION_STRING OUTPUT_STRIP_TRAILING_WHITESPACE) 
+  execute_process(COMMAND ${BINDER} --version OUTPUT_VARIABLE BINDER_VERSION_STRING OUTPUT_STRIP_TRAILING_WHITESPACE)
   string(REGEX REPLACE "[\r\n ]" ";" BINDER_VERSION_LIST "${BINDER_VERSION_STRING} foo 0.0.0")
   list(GET BINDER_VERSION_LIST 1 BINDER_VERSION)
   if (BINDER_VERSION VERSION_GREATER 1.4.0)
@@ -151,12 +153,12 @@ if (RERUN_BINDER AND ${CMAKE_CXX_COMPILER_ID} MATCHES "GNU")
   endif()
   set(INCARG "")
   execute_process(COMMAND ${CMAKE_CXX_COMPILER} -v /dev/null -S ERROR_VARIABLE GCCSPEC OUTPUT_QUIET)
-  STRING(REGEX REPLACE "\r?\n" ";" GCCSPECV2 "${GCCSPEC}")
-  FOREACH(line ${GCCSPECV2})
+  string(REGEX REPLACE "\r?\n" ";" GCCSPECV2 "${GCCSPEC}")
+  foreach(line ${GCCSPECV2})
     string(REGEX MATCH "^LIBRARY_PATH.*"  GCCSPECV3 "${line}")
     string(REPLACE "LIBRARY_PATH=/"  "/" GCCSPECV4 "${GCCSPECV3}")
     if (GCCSPECV4)
-      STRING(REPLACE ":" ";--extra-arg=-I" INCARG "--extra-arg=-I${GCCSPECV4}")
+      string(REPLACE ":" ";--extra-arg=-I" INCARG "--extra-arg=-I${GCCSPECV4}")
       message(STATUS "HepMC3 python: INCARG=${INCARG}")
     endif()
   endforeach()
@@ -165,9 +167,9 @@ if (RERUN_BINDER AND ${CMAKE_CXX_COMPILER_ID} MATCHES "GNU")
     foreach(_comp IN ITEMS " " ${HEPMC3_COMPONENTS} )
       set(EARG "")
       if (${_comp} STREQUAL " ")
-        set(_comp "") 
+        set(_comp "")
       else()
-        STRING(TOUPPER ${_comp} _COMP)
+        string(TOUPPER ${_comp} _COMP)
         set(EARG "--extra-arg=-DHEPMC3_${_COMP}")
       endif()
       configure_file("${_comp}includes.hpp.in" "${_comp}includes.hpp" IMMEDIATE @ONLY)
@@ -178,7 +180,7 @@ if (RERUN_BINDER AND ${CMAKE_CXX_COMPILER_ID} MATCHES "GNU")
                           --skip-line-number
                           --root-module pyHepMC3${_comp}
                           --prefix "${CMAKE_CURRENT_SOURCE_DIR}/src/"
-                          --config ${CMAKE_CURRENT_SOURCE_DIR}/src/pyHepMC3${_comp}.binder   
+                          --config ${CMAKE_CURRENT_SOURCE_DIR}/src/pyHepMC3${_comp}.binder
                             ${CMAKE_CURRENT_BINARY_DIR}/${_comp}includes.hpp
                           --extra-arg=-std=c++${HEPMC3_CXX_STANDARD}
                           --extra-arg=-I${PROJECT_SOURCE_DIR}/${_comp}/include
@@ -199,15 +201,40 @@ if (RERUN_BINDER AND ${CMAKE_CXX_COMPILER_ID} MATCHES "GNU")
   endif()
 endif()
 
+# Helper to compute the wheel platform tag
+function(compute_wheel_tag python_executable out_tag)
+    execute_process(
+        COMMAND ${python_executable} -c
+            "import sys, sysconfig
+s = sysconfig.get_platform().replace('-','_').replace('.','_')
+vi = str(sys.version_info[0]) + str(sys.version_info[1])
+implementation = sys.implementation.name
+pytag = {'cpython': 'cp', 'pypy': 'pp'}.get(implementation, implementation) + vi
+soabi = sysconfig.get_config_var('SOABI') or ''
+if soabi.startswith('cpython-'):
+    abitag = 'cp' + soabi.split('-')[1]
+elif soabi.startswith('cp'):
+    abitag = soabi.split('-')[0]
+elif soabi.startswith('pypy'):
+    abitag = '_'.join(soabi.split('-')[:2])
+else:
+    abitag = soabi.replace('-','_').replace('.','_') or pytag
+print(f'{pytag}-{abitag}-{s}')"
+        OUTPUT_VARIABLE _tag
+        OUTPUT_STRIP_TRAILING_WHITESPACE
+    )
+    set(${out_tag} "${_tag}" PARENT_SCOPE)
+endfunction()
+
 macro(bindings verin verminor)
-SET( Python_VERSION_MAJOR "0")
-SET( Python_VERSION_MINOR "0")
+set( Python_VERSION_MAJOR "0")
+set( Python_VERSION_MINOR "0")
 string(REPLACE "pypy" "" ver "${verin}")
 if (${verin} MATCHES pypy* )
   set(Python3_FIND_IMPLEMENTATIONS PyPy)
   set(IMPL PyPy)
   if(NOT (${CMAKE_VERSION} VERSION_GREATER "3.17"))
-    message(STATUS "HepMC3 python: WARNING: Version of cmake ${CMAKE_VERSION} is too low to support PyPy. at least version 3.18 is required") 
+    message(STATUS "HepMC3 python: WARNING: Version of cmake ${CMAKE_VERSION} is too low to support PyPy. at least version 3.18 is required")
   endif()
 else()
   set(Python3_FIND_IMPLEMENTATIONS CPython)
@@ -227,18 +254,29 @@ if (${ver} STREQUAL 3)
   unset(_Python3_INCLUDE_DIR CACHE) # Attempt to make FindPython reenterant
   unset(_Python3_INTERPRETER_PROPERTIES CACHE) # Attempt to make FindPython reenterant
   if (${verminor} STREQUAL X)
+    #PYTHON < 3.6 IS UNSUPPORTED by pybind11 2.12.0
+    #Python 3.6 is the python used by default on CentOS8/EPEL8, so the support is needed.
     find_package (Python3 3.6 COMPONENTS  Interpreter Development.Module)
   else()
     find_package (Python3 3.${verminor} EXACT COMPONENTS  Interpreter Development.Module)
   endif()
   if (Python3_VERSION AND Python3_INCLUDE_DIRS AND Python3_EXECUTABLE  ) #something is set
-    SET( Python_VERSION       ${Python3_VERSION})
-    SET( Python_VERSION_MAJOR ${Python3_VERSION_MAJOR})
-    SET( Python_VERSION_MINOR ${Python3_VERSION_MINOR})
-    SET( Python_LIBRARIES     ${Python3_LIBRARIES})
-    SET( Python_SITEARCH      ${Python3_SITEARCH})
-    SET( Python_EXECUTABLE    ${Python3_EXECUTABLE})
-    SET( Python_INCLUDE_DIRS  ${Python3_INCLUDE_DIRS})
+    set( Python_VERSION       ${Python3_VERSION})
+    set( Python_VERSION_MAJOR ${Python3_VERSION_MAJOR})
+    set( Python_VERSION_MINOR ${Python3_VERSION_MINOR})
+    set( Python_LIBRARIES     ${Python3_LIBRARIES})
+    set( Python_SITEARCH      ${Python3_SITEARCH})
+    set( Python_EXECUTABLE    ${Python3_EXECUTABLE})
+    set( Python_INCLUDE_DIRS  ${Python3_INCLUDE_DIRS})
+    #PYTHON < 3.9 IS UNSUPPORTED by pybind11 3.1.0
+    if (Python_VERSION VERSION_LESS "3.9")
+      # De-facto this is for Python3.6-3.9
+      set(PYBIND11_INCLUDE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../include/2.12.0)
+    else()
+      # For Python3.9+
+      set(PYBIND11_INCLUDE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../include/3.1.0)
+    endif()
+    message(STATUS "HepMC3 python: Using pybind11 headers from ${PYBIND11_INCLUDE_DIR}")
     unset(_Python3_EXECUTABLE CACHE) # Attempt to make FindPython reenterant
     unset(_Python3_INCLUDE_DIR CACHE) # Attempt to make FindPython reenterant
   unset(_Python3_INTERPRETER_PROPERTIES CACHE) # Attempt to make FindPython reenterant
@@ -254,15 +292,14 @@ if ( Python_INCLUDE_DIRS AND Python_EXECUTABLE
     AND ((${Python_VERSION_MAJOR} STREQUAL ${ver} AND ${verminor} STREQUAL "X")
         OR "${Python_VERSION_MAJOR}.${Python_VERSION_MINOR}" STREQUAL "${ver}.${verminor}" ))
   message(STATUS "HepMC3 python: Python verson ${ver}.${verminor} found in ${Python_EXECUTABLE}. Python bindings generation is possible.")
-
   foreach(_comp IN ITEMS " " ${HEPMC3_COMPONENTS} )
     if (${_comp} STREQUAL " ")
-      set(_comp "") 
-      set(__comp "") 
+      set(_comp "")
+      set(__comp "")
     else()
-      set(__comp HepMC3::${_comp})   
+      set(__comp HepMC3::${_comp})
     endif()
-#See https://gitlab.kitware.com/cmake/cmake/-/work_items/24121
+    # See https://gitlab.kitware.com/cmake/cmake/-/work_items/24121
     message(STATUS "HepMC3 python: Original Python_SOABI = ${Python_SOABI}")
     if(CMAKE_VERSION VERSION_LESS 3.17)
       execute_process(
@@ -270,18 +307,18 @@ if ( Python_INCLUDE_DIRS AND Python_EXECUTABLE
         OUTPUT_VARIABLE Python_SOABI
         OUTPUT_STRIP_TRAILING_WHITESPACE COMMAND_ECHO STDOUT
       )
-  
+
       Python3_add_library(${IMPL}pyHepMC3${_comp}${Python_VERSION} MODULE ${BN${_comp}})
       set_target_properties(${IMPL}pyHepMC3${_comp}${Python_VERSION} PROPERTIES PREFIX "" SUFFIX "${Python_SOABI}.${CMAKE_SHARED_MODULE_SUFFIX}" OUTPUT_NAME pyHepMC3${_comp})
     else()
       Python3_add_library(${IMPL}pyHepMC3${_comp}${Python_VERSION} MODULE WITH_SOABI ${BN${_comp}})
       set_target_properties(${IMPL}pyHepMC3${_comp}${Python_VERSION} PROPERTIES  OUTPUT_NAME pyHepMC3${_comp})
     endif()
-    message(STATUS "HepMC3 python: Corrected Python_SOABI = ${Python_SOABI}")  
+    message(STATUS "HepMC3 python: Corrected Python_SOABI = ${Python_SOABI}")
     if (RERUN_BINDER)
       add_dependencies(${IMPL}pyHepMC3${_comp}${Python_VERSION} generate_${_comp})
     endif()
-  
+
     set_target_properties(${IMPL}pyHepMC3${_comp}${Python_VERSION}
         PROPERTIES
         LIBRARY_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/${Python_VERSION}/pyHepMC3/${_comp}/$<0:>
@@ -290,7 +327,7 @@ if ( Python_INCLUDE_DIRS AND Python_EXECUTABLE
     target_link_libraries(${IMPL}pyHepMC3${_comp}${Python_VERSION}
         PUBLIC  HepMC3::HepMC3 ${__comp} )
     target_include_directories(${IMPL}pyHepMC3${_comp}${Python_VERSION}
-        PUBLIC ${Python_INCLUDE_DIRS} ${CMAKE_CURRENT_SOURCE_DIR}/include ${CMAKE_CURRENT_SOURCE_DIR}/../include  ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/../ )
+      PUBLIC ${Python_INCLUDE_DIRS} ${PYBIND11_INCLUDE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/../include  ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/../ )
     add_custom_target(
         ${IMPL}foo${_comp}${Python_VERSION} ALL
         COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_CURRENT_BINARY_DIR}/${Python_VERSION}/pyHepMC3/${_comp}/
@@ -306,7 +343,7 @@ if ( Python_INCLUDE_DIRS AND Python_EXECUTABLE
     if(HEPMC3_ENABLE_TEST)
     foreach(_comp IN ITEMS " " ${HEPMC3_COMPONENTS} )
        if (${_comp} STREQUAL " ")
-         set(_comp "") 
+         set(_comp "")
        endif()
         message(STATUS "HepMC3 python: copying ${HEPMC3_LOADABLE_LIBRARIES_DIR}/${CMAKE_SHARED_LIBRARY_PREFIX}HepMC3${_comp}${CMAKE_SHARED_LIBRARY_SUFFIX} ${CMAKE_CURRENT_BINARY_DIR}/${Python_VERSION}/pyHepMC3/${_comp}/${CMAKE_SHARED_LIBRARY_PREFIX}HepMC3${_comp}${CMAKE_SHARED_LIBRARY_SUFFIX}")
         message(STATUS "HepMC3 python: copying ${HEPMC3_LOADABLE_LIBRARIES_DIR}/${CMAKE_SHARED_LIBRARY_PREFIX}HepMC3${_comp}${CMAKE_SHARED_LIBRARY_SUFFIX} ${CMAKE_CURRENT_BINARY_DIR}/test/${CMAKE_SHARED_LIBRARY_PREFIX}HepMC3${_comp}${CMAKE_SHARED_LIBRARY_SUFFIX}")
@@ -317,7 +354,7 @@ if ( Python_INCLUDE_DIRS AND Python_EXECUTABLE
         COMMAND ${CMAKE_COMMAND}  -E copy  ${HEPMC3_LOADABLE_LIBRARIES_DIR}/${CMAKE_SHARED_LIBRARY_PREFIX}HepMC3${_comp}${CMAKE_SHARED_LIBRARY_SUFFIX} ${CMAKE_CURRENT_BINARY_DIR}/${Python_VERSION}/pyHepMC3/${_comp}/${CMAKE_SHARED_LIBRARY_PREFIX}HepMC3${_comp}${CMAKE_SHARED_LIBRARY_SUFFIX}
         COMMAND ${CMAKE_COMMAND}  -E copy  ${HEPMC3_LOADABLE_LIBRARIES_DIR}/${CMAKE_SHARED_LIBRARY_PREFIX}HepMC3${_comp}${CMAKE_SHARED_LIBRARY_SUFFIX} ${CMAKE_CURRENT_BINARY_DIR}/test/${CMAKE_SHARED_LIBRARY_PREFIX}HepMC3${_comp}${CMAKE_SHARED_LIBRARY_SUFFIX}
         COMMAND ${CMAKE_COMMAND}  -E copy  ${HEPMC3_LOADABLE_LIBRARIES_DIR}/${CMAKE_IMPORT_LIBRARY_PREFIX}HepMC3${_comp}${CMAKE_IMPORT_LIBRARY_SUFFIX} ${CMAKE_CURRENT_BINARY_DIR}/${Python_VERSION}/pyHepMC3/${_comp}/${CMAKE_IMPORT_LIBRARY_PREFIX}HepMC3${_comp}${CMAKE_IMPORT_LIBRARY_SUFFIX}
-        COMMAND ${CMAKE_COMMAND}  -E copy  ${HEPMC3_LOADABLE_LIBRARIES_DIR}/${CMAKE_IMPORT_LIBRARY_PREFIX}HepMC3${_comp}${CMAKE_IMPORT_LIBRARY_SUFFIX} ${CMAKE_CURRENT_SBINARY_DIR}/test/${CMAKE_IMPORT_LIBRARY_PREFIX}HepMC3${_comp}${CMAKE_IMPORT_LIBRARY_SUFFIX}        DEPENDS HepMC3${_comp}
+        COMMAND ${CMAKE_COMMAND}  -E copy  ${HEPMC3_LOADABLE_LIBRARIES_DIR}/${CMAKE_IMPORT_LIBRARY_PREFIX}HepMC3${_comp}${CMAKE_IMPORT_LIBRARY_SUFFIX} ${CMAKE_CURRENT_BINARY_DIR}/test/${CMAKE_IMPORT_LIBRARY_PREFIX}HepMC3${_comp}${CMAKE_IMPORT_LIBRARY_SUFFIX} DEPENDS HepMC3${_comp}
                 )
       endforeach()
     endif()
@@ -345,13 +382,13 @@ if ( Python_INCLUDE_DIRS AND Python_EXECUTABLE
     message(STATUS "HepMC3 python: WARNING: The installation path of the python modules is outside of the global instalation path CMAKE_INSTALL_PREFIX=${CMAKE_INSTALL_PREFIX}.")
     message(STATUS "HepMC3 python: WARNING: You can use the HEPMC3_Python_SITEARCH${Python_VERSION_MAJOR}${Python_VERSION_MINOR} variable to set the desired installation path for the Python${Python_VERSION_MAJOR}${Python_VERSION_MINOR} modules.")
   endif()
-
+    compute_wheel_tag(${Python_EXECUTABLE} PYTHON_WHEEL_TAG)
     foreach(_comp IN ITEMS " " ${HEPMC3_COMPONENTS} )
        if (${_comp} STREQUAL " ")
-         set(_comp "") 
-         set(_dotcomp "") 
+         set(_comp "")
+         set(_dotcomp "")
        else()
-         set(_dotcomp ".${_comp}")   
+         set(_dotcomp ".${_comp}")
        endif()
     install(TARGETS ${IMPL}pyHepMC3${_comp}${Python_VERSION}
       DESTINATION ${HEPMC3_Python_SITEARCH}/pyHepMC3/${_comp}
@@ -359,11 +396,30 @@ if ( Python_INCLUDE_DIRS AND Python_EXECUTABLE
     install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/../src/${_comp}/__init__.py
       DESTINATION  ${HEPMC3_Python_SITEARCH}/pyHepMC3/${_comp}
       COMPONENT python${_comp})
-    install(FILES ${CMAKE_CURRENT_BINARY_DIR}/../pyHepMC3${_dotcomp}.egg-info
-      DESTINATION  ${HEPMC3_Python_SITEARCH}
-      RENAME pyHepMC3${_dotcomp}-${THIS_PROJECT_NAME_VERSION}-py${Python_VERSION_MAJOR}.${Python_VERSION_MINOR}.egg-info
+    install(FILES ${CMAKE_CURRENT_BINARY_DIR}/../pyHepMC3${_dotcomp}.metadata
+      DESTINATION  ${HEPMC3_Python_SITEARCH}/pyHepMC3${_dotcomp}-${THIS_PROJECT_NAME_VERSION}.dist-info
+      RENAME METADATA
       COMPONENT python${_comp})
-  endforeach()
+    install(FILES "${CMAKE_CURRENT_BINARY_DIR}/../pyHepMC3${_dotcomp}.installer"
+        DESTINATION  ${HEPMC3_Python_SITEARCH}/pyHepMC3${_dotcomp}-${THIS_PROJECT_NAME_VERSION}.dist-info
+        RENAME INSTALLER
+        COMPONENT python${_comp})
+    install(FILES "${CMAKE_CURRENT_BINARY_DIR}/../pyHepMC3${_dotcomp}.record"
+        DESTINATION  ${HEPMC3_Python_SITEARCH}/pyHepMC3${_dotcomp}-${THIS_PROJECT_NAME_VERSION}.dist-info
+        RENAME RECORD
+        COMPONENT python${_comp})
+    #Wheel is version dependent
+    file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/pyHepMC3${_dotcomp}.wheel"
+"Wheel-Version: 1.0
+Generator: cmake
+Root-Is-Purelib: false
+Tag: ${PYTHON_WHEEL_TAG}
+")
+    install(FILES "${CMAKE_CURRENT_BINARY_DIR}/pyHepMC3${_dotcomp}.wheel"
+        DESTINATION  ${HEPMC3_Python_SITEARCH}/pyHepMC3${_dotcomp}-${THIS_PROJECT_NAME_VERSION}.dist-info
+        RENAME WHEEL
+        COMPONENT python${_comp})
+        endforeach()
   set( HepMC_python_tests
         test_IO1
         test_IO3
@@ -398,7 +454,7 @@ if ( Python_INCLUDE_DIRS AND Python_EXECUTABLE
   endif()
   if(HEPMC3_ENABLE_TEST)
     if(USE_INSTALLED_HEPMC3)
-      ENABLE_TESTING()
+      enable_testing()
     endif()
     file(COPY "${CMAKE_CURRENT_SOURCE_DIR}/../test/Pythia8ToHepMC3.py" DESTINATION "${CMAKE_CURRENT_BINARY_DIR}/test/")
     file(COPY "${CMAKE_CURRENT_SOURCE_DIR}/../test/pyHepMC3TestUtils.py" DESTINATION "${CMAKE_CURRENT_BINARY_DIR}/test/")
@@ -412,19 +468,19 @@ if ( Python_INCLUDE_DIRS AND Python_EXECUTABLE
       )
       if(HEPMC3_ENABLE_PROTOBUFIO AND Protobuf_FOUND AND NOT WIN32)
         get_filename_component(pcdir ${Protobuf_PROTOC_EXECUTABLE} DIRECTORY)
-        SET_TESTS_PROPERTIES(  ${IMPL}${Python_VERSION}_${ptest}
+        set_tests_properties(  ${IMPL}${Python_VERSION}_${ptest}
                   PROPERTIES
                   ENVIRONMENT
-                  "PATH=${pcdir};${Protobuf_INCLUDE_DIR}/../lib;${Protobuf_INCLUDE_DIR}/../lib64;${Protobuf_INCLUDE_DIR}/../bin;$ENV{PATH}"
+                  "PATH=${pcdir}:${Protobuf_INCLUDE_DIR}/../lib:${Protobuf_INCLUDE_DIR}/../lib64:${Protobuf_INCLUDE_DIR}/../bin:$ENV{PATH}"
                   )
       endif()
-    endforeach ( ptest ${HepMC_python_tests} )
+    endforeach()
   endif()
 else()
   message(STATUS "HepMC3 python: Python version ${ver}.${verminor} not found. Python bindings for version ${ver}.${verminor} disabled.")
 endif()
 unset(HEPMC3_Python_SITEARCH)
-endmacro(bindings)
+endmacro()
 
 
 set(NN  "A" "B" "C" "D")
@@ -435,12 +491,12 @@ string(REPLACE "," ";" TEMPVERSIONS ${HEPMC3_PYTHON_VERSIONS})
 list(SORT TEMPVERSIONS)
 
 list(LENGTH TEMPVERSIONS LL)
-MATH(EXPR LL "${LL}-1")
+math(EXPR LL "${LL}-1")
 
 foreach( ind RANGE 0 ${LL})
-    LIST(GET TEMPVERSIONS ${ind} tempver_0) 
+    list(GET TEMPVERSIONS ${ind} tempver_0)
     if (tempver_0)
-    LIST(GET NN ${ind} tempver_1)
+    list(GET NN ${ind} tempver_1)
     string(REPLACE "." ";" MAJMIN "${tempver_0}.X.Y")
     list(GET MAJMIN 0 MAJ)
     list(GET MAJMIN 1 MIN)
