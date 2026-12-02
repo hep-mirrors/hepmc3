@@ -1,4 +1,6 @@
 --------------------------  HepMC3.3.2 --------------------------
+2026-12-02 Andrii Verbytskyi
+  *  Write explicit copy and assignment for Recursive() to prevent use after delete.
 2026-11-27 Andrii Verbytskyi
   *  Protect against null pointer dereference in parents_ and children_
 2026-12-01 Andrii Verbytskyi

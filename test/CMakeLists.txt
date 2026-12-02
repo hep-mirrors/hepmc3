@@ -213,6 +213,7 @@ set( HepMC_search_tests
         testSearch1
         testSearch2
         testSearch3
+        testSearch5
         )
 if (WIN32)
   set( HepMC_protobuf_tests )

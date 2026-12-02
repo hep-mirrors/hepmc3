@@ -238,6 +238,7 @@ private:
 template<typename Relation_type>
 class Recursive {
 public:
+    Recursive()=default;
     /// @brief Operator
     template<typename GenObject_type>
     GenParticles_type<GenObject_type> operator()(GenObject_type input) const {
@@ -252,6 +253,18 @@ public:
             delete obj;
         }
         m_checkedObjects.clear();
+    }
+    Recursive(const Recursive& other): m_applyRelation(other.m_applyRelation) {}
+    /// @brief Copy assignment. The cache of checked objects is not copied.
+    Recursive& operator=(const Recursive& other) {
+        if (this != &other) {
+          for (auto obj: m_checkedObjects) {
+            delete obj;
+          }
+          m_checkedObjects.clear();
+          m_applyRelation = other.m_applyRelation;
+        }
+        return *this;
     }
 private:
     /// @brief recursive
