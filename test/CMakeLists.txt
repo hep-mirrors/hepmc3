@@ -195,6 +195,7 @@ set( HepMC_tests
         testOrder
         testVertexAttributes
         testSherpa140Crash
+        testRandomStates
         testLHEPDF
          )
 
