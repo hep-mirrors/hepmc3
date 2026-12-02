@@ -14,6 +14,7 @@
   * Explicitly initialize raw pointer class members to nullptr to avoid UB 
 2026-11-30 Andrii Verbytskyi
   * Fix UB and add tests for the UB in the Attributes
+  * Edit WriterAsciiHepMC2.cc to actually write random states and not index.
   *  Edit ReaderAscii.cc to prevent reading past string end if the string ends with '\' 
 2026-11-30 Andrii Verbytskyi
   * Edit LHEF.h to parse xf1/xf2.
