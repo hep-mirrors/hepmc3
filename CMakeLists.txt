@@ -326,20 +326,20 @@ endif()
 #Interfaces for some MCEGs
 set(INTERFACES_INSTALL_DIR ${CMAKE_INSTALL_DATADIR}/HepMC3/interfaces)
 
-add_library(HepMC3_HepMCCompatibility INTERFACE)
-target_include_directories(HepMC3_HepMCCompatibility INTERFACE $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/interfaces/HepMCCompatibility/include> )
-add_library(HepMC3::HepMCCompatibility ALIAS HepMC3_HepMCCompatibility)
+add_library(HepMCCompatibility INTERFACE)
+target_include_directories(HepMCCompatibility INTERFACE $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/interfaces/HepMCCompatibility/include> )
+add_library(HepMC3::HepMCCompatibility ALIAS HepMCCompatibility)
 
-add_library(HepMC3_Pythia6ToHepMC3 INTERFACE)
-target_include_directories(HepMC3_Pythia6ToHepMC3  INTERFACE $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/interfaces/pythia6/include/Pythia6> )
-target_sources(HepMC3_Pythia6ToHepMC3 INTERFACE
+add_library(Pythia6ToHepMC3 INTERFACE)
+target_include_directories(Pythia6ToHepMC3  INTERFACE $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/interfaces/pythia6/include/Pythia6> )
+target_sources(Pythia6ToHepMC3 INTERFACE
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/interfaces/pythia6/include/Pythia6/Pythia6ToHepMC3.cc>
     $<INSTALL_INTERFACE:${INTERFACES_INSTALL_DIR}/pythia6/include/Pythia6/Pythia6ToHepMC3.cc>)
-add_library(HepMC3::Pythia6ToHepMC3 ALIAS HepMC3_Pythia6ToHepMC3)
+add_library(HepMC3::Pythia6ToHepMC3 ALIAS Pythia6ToHepMC3)
 
 if (HEPMC3_INSTALL_INTERFACES)
-   target_include_directories(HepMC3_HepMCCompatibility INTERFACE $<INSTALL_INTERFACE:${INTERFACES_INSTALL_DIR}/HepMCCompatibility/include>)
-   install(TARGETS HepMC3_HepMCCompatibility
+   target_include_directories(HepMCCompatibility INTERFACE $<INSTALL_INTERFACE:${INTERFACES_INSTALL_DIR}/HepMCCompatibility/include>)
+   install(TARGETS HepMCCompatibility
            EXPORT HepMC3Targets
            COMPONENT devel
            INCLUDES DESTINATION ${INTERFACES_INSTALL_DIR}/HepMCCompatibility/include
@@ -349,8 +349,8 @@ if (HEPMC3_INSTALL_INTERFACES)
        COMPONENT devel
    )
 
-   target_include_directories(HepMC3_Pythia6ToHepMC3 INTERFACE $<INSTALL_INTERFACE:${INTERFACES_INSTALL_DIR}/pythia6/include/Pythia6>)
-   install(TARGETS HepMC3_Pythia6ToHepMC3
+   target_include_directories(Pythia6ToHepMC3 INTERFACE $<INSTALL_INTERFACE:${INTERFACES_INSTALL_DIR}/pythia6/include/Pythia6>)
+   install(TARGETS Pythia6ToHepMC3
            EXPORT HepMC3Targets
            COMPONENT devel
            INCLUDES DESTINATION ${INTERFACES_INSTALL_DIR}/pythia6/include/Pythia6
