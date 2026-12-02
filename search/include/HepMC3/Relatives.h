@@ -113,6 +113,8 @@ using Descendants = SearchDescendants;
  */
 class Relatives {
 public:
+    /// @brief Destructor
+    virtual ~Relatives() = default;
     /// @brief Operator
     virtual std::vector<GenParticlePtr> operator()(GenParticlePtr input) const = 0;
     /// @brief Operator
