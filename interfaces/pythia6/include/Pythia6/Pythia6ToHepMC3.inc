@@ -16,6 +16,7 @@ C...block directly.
 CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
 C...  Glue functions
       INTEGER hepmc3_new_writer,hepmc3_delete_writer
+      INTEGER hepmc3_delete_event
       INTEGER hepmc3_set_hepevt_address
       INTEGER hepmc3_convert_event,hepmc3_write_event,hepmc3_clear_event
       INTEGER hepmc3_set_attribute_int,hepmc3_set_attribute_double
@@ -24,6 +25,7 @@ C...  Glue functions
       INTEGER hepmc3_set_weight_by_index
       INTEGER hepmc3_set_weight_by_name
       EXTERNAL hepmc3_new_writer,hepmc3_delete_writer
+      EXTERNAL hepmc3_delete_event
       EXTERNAL hepmc3_set_hepevt_address
       EXTERNAL hepmc3_convert_event,hepmc3_write_event
       EXTERNAL hepmc3_clear_event

@@ -168,7 +168,6 @@ extern "C" {
         delete hepmc3_gWriters[position].second;
         hepmc3_gWriters[position].second = nullptr;
         return 0;
-
     }
     /** @brief Convert the current HEPEVT record into a HepMC event. */
     int hepmc3_convert_event_(const int & position)
