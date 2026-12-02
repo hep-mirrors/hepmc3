@@ -34,11 +34,7 @@ endmacro()
 macro( hepmc_test testname )
   message( STATUS "HepMC3 test: building ${testname} for ${testname}" )
   find_file( ${testname}_source ${testname}.cc ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_BINARY_DIR} )
-<<<<<<< test/CMakeLists.txt
-  ADD_EXECUTABLE(${testname} ${${testname}_source} ${ARGN} )
-=======
   add_executable(${testname} ${${testname}_source}   ${ARGN} )
->>>>>>> test/CMakeLists.txt
   target_include_directories(${testname} BEFORE
   PUBLIC  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
   PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src )
