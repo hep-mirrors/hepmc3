@@ -125,8 +125,8 @@ endif()
 if(HEPMC3_TEST_HEPMC2)
   list(APPEND HEPMC3_TEST_PACKAGES_LIST "HepMC2")
 endif()
-if (HEPMC3_TEST_VALGRIND AND NOT HEPMC3_ENABLE_SANITIZERS)
- list(APPEND HEPMC3_TEST_PACKAGES_LIST "valgrind")
+if(HEPMC3_TEST_VALGRIND AND NOT HEPMC3_ENABLE_SANITIZERS)
+  list(APPEND HEPMC3_TEST_PACKAGES_LIST "valgrind")
 endif()
 if(HEPMC3_TEST_ZLIB)
   list(APPEND HEPMC3_TEST_PACKAGES_LIST "zlib")
@@ -145,51 +145,15 @@ message(STATUS "HepMC3 test: The following packages are enabled for tests HEPMC3
 file(GLOB INPUTFILES "${CMAKE_CURRENT_SOURCE_DIR}/*.input")
 file(COPY ${INPUTFILES} DESTINATION ${CMAKE_CURRENT_BINARY_DIR})
 
-set( HepMC_tests
-        testBoost
-        testFourVector
-        testGenHeavyIon
-        testMass
-        testPrint
-        testPrintBug
-        testPolarization
-        testUnits
-        testMultipleCopies
-        testWeights
-        testLoops
-        testDelete
-        testSkip1
-        testIO1
-        testIO3
-        testIO6
-        testIO7
-        testIO8
-        testIO11
-        testIO12
-        testIO13
-        testIO30
-        testIO31
-        testReaderFactory1
-        testSingleVertexHepMC2
-        testAttributes
-        testAttributes2
-        testHEPEVTWrapper1
-        testOrder
-        testVertexAttributes
-        testSherpa140Crash
-        testLHEPDF
-         )
+set(HepMC_tests testBoost testFourVector testGenHeavyIon testMass testPrint testPrintBug testPolarization testUnits testMultipleCopies testWeights testLoops testDelete testSkip1 testIO1 testIO3 testIO6 testIO7 testIO8 testIO11 testIO12 testIO13 testIO30 testIO31 testReaderFactory1
+                testSingleVertexHepMC2 testAttributes testAttributes2 testHEPEVTWrapper1 testOrder testVertexAttributes testSherpa140Crash testLHEPDF)
 
 set(HepMC_unix_tests testReaderFactory5)
 set(HepMC_root_tests testIO2 testIO4 testReaderFactory2 testRoot300 testRootTree300)
 
-set( HepMC_search_tests
-        testSearch1
-        testSearch2
-        testSearch3
-        )
-if (WIN32)
-  set( HepMC_protobuf_tests )
+set(HepMC_search_tests testSearch1 testSearch2 testSearch3)
+if(WIN32)
+  set(HepMC_protobuf_tests)
 else()
   set(HepMC_protobuf_tests testIO20 testIO21 testIO22 testIO23 testIO24 testIO25 testIO26 testIO27 testIO28 testIO29)
 endif()
@@ -398,10 +362,10 @@ if("valgrind" IN_LIST HEPMC3_TEST_PACKAGES_LIST)
 endif()
 if(MEMORYCHECK_COMMAND)
   message(STATUS "HepMC3 test: valgrind package found in ${MEMORYCHECK_COMMAND}.  memory check tests enabled.")
-  set( MEMORYCHECK_COMMAND_OPTIONS "--trace-children=yes --track-origins=yes --leak-check=full --error-exitcode=1 --default-suppressions=yes --gen-suppressions=all" )
-  if (${CMAKE_CXX_COMPILER_ID} MATCHES "Intel")
-     file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/IntelHepMC3.supp" "{\n<HepMC3_at_Linux_with_Intel_1>\nMemcheck:Addr32\nfun:__intel_*\n}\n{\n<HepMC3_at_Linux_with_Intel_2>\nMemcheck:Cond\nfun:*strchr\n}\n"  )
-     set( MEMORYCHECK_COMMAND_OPTIONS  "${MEMORYCHECK_COMMAND_OPTIONS} --suppressions=${CMAKE_CURRENT_BINARY_DIR}/IntelHepMC3.supp")
+  set(MEMORYCHECK_COMMAND_OPTIONS "--trace-children=yes --track-origins=yes --leak-check=full --error-exitcode=1 --default-suppressions=yes --gen-suppressions=all")
+  if(${CMAKE_CXX_COMPILER_ID} MATCHES "Intel")
+    file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/IntelHepMC3.supp" "{\n<HepMC3_at_Linux_with_Intel_1>\nMemcheck:Addr32\nfun:__intel_*\n}\n{\n<HepMC3_at_Linux_with_Intel_2>\nMemcheck:Cond\nfun:*strchr\n}\n")
+    set(MEMORYCHECK_COMMAND_OPTIONS "${MEMORYCHECK_COMMAND_OPTIONS} --suppressions=${CMAKE_CURRENT_BINARY_DIR}/IntelHepMC3.supp")
   endif()
   if(HEPMC3_ENABLE_PROTOBUFIO)
     #protobuf/abseil register their descriptor tables in library-load-time static initializers;
