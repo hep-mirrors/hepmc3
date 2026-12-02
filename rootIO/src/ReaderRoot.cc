@@ -16,12 +16,12 @@ HEPMC3_DECLARE_READER_FILE(ReaderRoot)
 
 ReaderRoot::ReaderRoot(const std::string &filename) {
     m_file = TFile::Open(filename.c_str());
-    m_next = new TIter(m_file->GetListOfKeys());
-
-    if ( !m_file->IsOpen() ) {
-        HEPMC3_ERROR("ReaderRoot: problem opening file: " << filename)
+    // TFile::Open returns nullptr if the file cannot be opened (e.g. an inaccessible xrootd URL).
+    if ( failed() ) {
+        HEPMC3_ERROR_LEVEL(100,"ReaderRoot: problem opening file: " << filename)
         return;
     }
+    m_next = new TIter(m_file->GetListOfKeys());
 
     std::shared_ptr<GenRunInfo> ri = std::make_shared<GenRunInfo>();
 
@@ -49,9 +49,10 @@ bool ReaderRoot::skip(const int n)
 bool ReaderRoot::read_event(GenEvent& evt) {
     // Skip object of different type than GenEventData
     GenEventData *data = nullptr;
+    if ( failed() ) return false;
 
     while (true) {
-        TKey *key = (TKey*) (*m_next)();
+        TKey *key = dynamic_cast<TKey*>((*m_next)());
 
         if ( !key ) {
             m_file->Close();
@@ -61,17 +62,19 @@ bool ReaderRoot::read_event(GenEvent& evt) {
         const char *cl = key->GetClassName();
 
         if ( !cl ) continue;
-        size_t geneventdata30 = strncmp(cl, "HepMC::GenEventData", 19);
-        size_t geneventdata31 = strncmp(cl, "HepMC3::GenEventData", 20);
+        const size_t geneventdata30 = strncmp(cl, "HepMC::GenEventData", 19);
+        const size_t geneventdata31 = strncmp(cl, "HepMC3::GenEventData", 20);
         if ( geneventdata31 == 0 || geneventdata30 == 0 ) {
-            if (geneventdata30 == 0) {HEPMC3_WARNING("ReaderRoot::read_event: The object was written with HepMC3 version 3.0")}
+            if (geneventdata30 == 0) {
+                HEPMC3_WARNING_LEVEL(900,"ReaderRoot::read_event: The object was written with HepMC3 version 3.0")
+            }
             data = reinterpret_cast<GenEventData*>(key->ReadObj());
             break;
         }
     }
 
     if ( !data ) {
-        HEPMC3_ERROR("ReaderRoot: could not read event from root file")
+        HEPMC3_ERROR_LEVEL(100,"ReaderRoot: could not read event from root file")
         m_file->Close();
         return false;
     }
@@ -84,11 +87,11 @@ bool ReaderRoot::read_event(GenEvent& evt) {
 }
 
 void ReaderRoot::close() {
-    m_file->Close();
+    if (m_file) m_file->Close();
 }
 
 bool ReaderRoot::failed() {
-    return !m_file->IsOpen();
+    return !m_file || !m_file->IsOpen();
 }
 
 } // namespace HepMC3

@@ -1,7 +1,9 @@
 // -*- C++ -*-
 //
 // This file is part of HepMC
-// Copyright (C) 2014-2023 The HepMC collaboration (see AUTHORS for details)
+// Copyright (C) 2014-2026 The HepMC collaboration (see AUTHORS for details)
+//
+// -- Purpose: Verifies compression support via GZ readers/writers.
 //
 #include "HepMC3/GenEvent.h"
 #include "HepMC3/ReaderAscii.h"
@@ -16,20 +18,24 @@ int main()
 {
     ReaderAsciiHepMC2 inputA("inputIO9.hepmc");
     if(inputA.failed()) return 1;
-    const std::vector<Compression> supported = HepMC3::supported_compression_types;
+    auto supported = HepMC3::supported_compression_types;
     std::vector<std::shared_ptr<Writer> > writersGZ;
     for (auto w: supported) {
         switch (w) {
         case Compression::z: {
-            writersGZ.push_back(std::shared_ptr<Writer>(new WriterGZ<WriterAsciiHepMC2,Compression::z>("frominputIO9.hepmc."+std::to_string(w))));
+            writersGZ.push_back(std::shared_ptr<Writer>(new WriterGZ<WriterAsciiHepMC2,Compression::z>("frominputIO9.hepmc."+HepMC3::to_string(w))));
             break;
         }
         case Compression::lzma: {
-            writersGZ.push_back(std::shared_ptr<Writer>(new WriterGZ<WriterAsciiHepMC2,Compression::lzma>("frominputIO9.hepmc."+std::to_string(w))));
+            writersGZ.push_back(std::shared_ptr<Writer>(new WriterGZ<WriterAsciiHepMC2,Compression::lzma>("frominputIO9.hepmc."+HepMC3::to_string(w))));
             break;
         }
         case Compression::bz2: {
-            writersGZ.push_back(std::shared_ptr<Writer>(new WriterGZ<WriterAsciiHepMC2,Compression::bz2>("frominputIO9.hepmc."+std::to_string(w))));
+            writersGZ.push_back(std::shared_ptr<Writer>(new WriterGZ<WriterAsciiHepMC2,Compression::bz2>("frominputIO9.hepmc."+HepMC3::to_string(w))));
+            break;
+        }
+        case Compression::zstd: {
+            writersGZ.push_back(std::shared_ptr<Writer>(new WriterGZ<WriterAsciiHepMC2,Compression::zstd>("frominputIO9.hepmc."+HepMC3::to_string(w))));
             break;
         }
         default: {
@@ -47,19 +53,19 @@ int main()
             printf("End of file reached. Exit.\n");
             break;
         }
-        for (auto w: writersGZ) w->write_event(evt);
+        for (auto& w: writersGZ) w->write_event(evt);
         evt.clear();
     }
     inputA.close();
-    for (auto w: writersGZ) w->close();
+    for (auto& w: writersGZ) w->close();
     writersGZ.clear();
 
     int result = 0;
     for (auto w: supported) {
-        ReaderGZ<ReaderAsciiHepMC2> inputB("frominputIO9.hepmc."+std::to_string(w));
+        ReaderGZ<ReaderAsciiHepMC2> inputB("frominputIO9.hepmc."+HepMC3::to_string(w));
         if(inputB.failed()) return 20;
 
-        WriterAsciiHepMC2 outputB("fromfrominputIO9" + std::to_string(w) + ".hepmc");
+        WriterAsciiHepMC2 outputB("fromfrominputIO9" + HepMC3::to_string(w) + ".hepmc");
         if(outputB.failed()) return 4;
         while( !inputB.failed() )
         {
@@ -74,7 +80,7 @@ int main()
         }
         inputB.close();
         outputB.close();
-        result += COMPARE_ASCII_FILES("fromfrominputIO9" + std::to_string(w) + ".hepmc","inputIO9.hepmc");
+        result += COMPARE_ASCII_FILES("fromfrominputIO9" + HepMC3::to_string(w) + ".hepmc","inputIO9.hepmc");
     }
     return result;
 }

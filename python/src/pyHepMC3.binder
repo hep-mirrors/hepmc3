@@ -18,14 +18,20 @@
 -class std::streambuf
 -class std::_Ios_Seekdir
 
-
++add_on_binder HepMC3::WriterAsciiHepMC2   binder::custom_stream_writer<HepMC3::WriterAsciiHepMC2>
 -function HepMC3::WriterAsciiHepMC2::WriterAsciiHepMC2(std::ostream&,std::shared_ptr<HepMC3::GenRunInfo>)
++add_on_binder HepMC3::WriterAscii   binder::custom_stream_writer<HepMC3::WriterAscii>
 -function HepMC3::WriterAscii::WriterAscii(std::ostream&,std::shared_ptr<HepMC3::GenRunInfo>)
++add_on_binder HepMC3::WriterHEPEVT   binder::custom_stream_writer<HepMC3::WriterHEPEVT>
 -function HepMC3::WriterHEPEVT::WriterHEPEVT(std::ostream&,std::shared_ptr<HepMC3::GenRunInfo>)
 
++add_on_binder HepMC3::ReaderAsciiHepMC2   binder::custom_stream_reader<HepMC3::ReaderAsciiHepMC2>
 -function HepMC3::ReaderAsciiHepMC2::ReaderAsciiHepMC2(std::istream&)
++add_on_binder HepMC3::ReaderAscii   binder::custom_stream_reader<HepMC3::ReaderAscii>
 -function HepMC3::ReaderAscii::ReaderAscii(std::istream&)
++add_on_binder HepMC3::ReaderHEPEVT   binder::custom_stream_reader<HepMC3::ReaderHEPEVT>
 -function HepMC3::ReaderHEPEVT::ReaderHEPEVT(std::istream&)
++add_on_binder HepMC3::ReaderLHEF   binder::custom_stream_reader<HepMC3::ReaderLHEF>
 -function HepMC3::ReaderLHEF::ReaderLHEF(std::istream&)
 
 -function LHEF::Writer::Writer(std::ostream &)
@@ -58,6 +64,8 @@
 
 +add_on_binder HepMC3::GenRunInfo  binder::custom_GenRunInfo_binder
 -function HepMC3::GenRunInfo::tools
+
++add_on_binder_for_namespace HepMC3 binder::custom_deduce_reader
 
 +add_on_binder LHEF::Generator   binder::custom_T_binder<LHEF::Generator>
 -function  LHEF::Generator::print
@@ -95,5 +103,10 @@
 +add_on_binder LHEF::TagBase  binder::custom_LHEFTagBase_binder
 -function LHEF::TagBase::printattrs
 -function LHEF::TagBase::closetag
+
+-function LHEF::Reader::initfile_rdstate
+-function LHEF::Reader::file_rdstate
++add_on_binder LHEF::Reader  binder::custom_LHEFReader_binder
+
 
 

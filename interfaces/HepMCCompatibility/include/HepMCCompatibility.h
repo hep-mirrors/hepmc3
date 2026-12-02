@@ -39,7 +39,7 @@ HepMC::GenEvent* ConvertHepMCGenEvent_3to2(const HepMC3::GenEvent& evt)
     for (auto v3: evt.vertices())
     {
         HepMC3::FourVector pos3=v3->position();
-        HepMC::FourVector pos2=HepMC::FourVector(pos3.x(),pos3.y(),pos3.pz(),pos3.t());
+        HepMC::FourVector pos2(pos3.x(),pos3.y(),pos3.z(),pos3.t());
         HepMC::GenVertex* v2= new HepMC::GenVertex(pos2);
         std::vector<double> vweights;
         if(v3->attribute_names().size())
@@ -49,7 +49,7 @@ HepMC::GenEvent* ConvertHepMCGenEvent_3to2(const HepMC3::GenEvent& evt)
             else {
                 for (size_t ii=0; ii<100; ii++)
                 {
-                    std::shared_ptr<HepMC3::DoubleAttribute> rs=v3->attribute<HepMC3::DoubleAttribute>("weight"+std::to_string((long long unsigned int)ii));
+                    std::shared_ptr<HepMC3::DoubleAttribute> rs=v3->attribute<HepMC3::DoubleAttribute>("weight"+std::to_string(static_cast<long long unsigned int>(ii)));
                     if (!rs) break;
                     vweights.push_back(rs->value());
                 }
@@ -66,7 +66,7 @@ HepMC::GenEvent* ConvertHepMCGenEvent_3to2(const HepMC3::GenEvent& evt)
     for (auto p3: evt.particles())
     {
         HepMC3::FourVector mom3=p3->momentum();
-        HepMC::FourVector mom2=HepMC::FourVector(mom3.px(),mom3.py(),mom3.pz(),mom3.e());
+        HepMC::FourVector mom2(mom3.px(),mom3.py(),mom3.pz(),mom3.e());
         HepMC::GenParticle* p2= new HepMC::GenParticle(mom2,p3->pid(),p3->status());
         if (p3->is_generated_mass_set())p2->set_generated_mass(p3->generated_mass());
         /** Converts HepMC3::Genevent to HepMC::Genevent */
@@ -106,7 +106,7 @@ HepMC::GenEvent* ConvertHepMCGenEvent_3to2(const HepMC3::GenEvent& evt)
             std::shared_ptr<HepMC3::IntAttribute> p3_flow3=p3->attribute<HepMC3::IntAttribute>("flow3");
             if (p3_flow1) p2->set_flow(1,p3_flow1->value());
             if (p3_flow2) p2->set_flow(2,p3_flow2->value());
-            if (p3_flow3) p2->set_flow(3,p3_flow2->value());
+            if (p3_flow3) p2->set_flow(3,p3_flow3->value());
         }
     }
     std::vector<HepMC3::ConstGenParticlePtr> bms=evt.beams();
@@ -182,7 +182,7 @@ HepMC::GenEvent* ConvertHepMCGenEvent_3to2(const HepMC3::GenEvent& evt)
     std::vector<long> random_states;
     for (int i=0; i<100; i++)
     {
-        std::shared_ptr<HepMC3::IntAttribute> rs=evt.attribute<HepMC3::IntAttribute>("random_states"+std::to_string((long long unsigned int)i));
+        std::shared_ptr<HepMC3::IntAttribute> rs=evt.attribute<HepMC3::IntAttribute>("random_states"+std::to_string(static_cast<long long unsigned int>(i)));
         if (!rs) break;
         random_states.push_back(rs->value());
     }
@@ -213,8 +213,8 @@ HepMC3::GenEvent*  ConvertHepMCGenEvent_2to3(const HepMC::GenEvent& evt, std::sh
     for (auto v2=evt.vertices_begin(); v2!=evt.vertices_end(); v2++)
     {
         HepMC::FourVector pos2=(*v2)->position();
-        HepMC3::FourVector pos3=HepMC3::FourVector(pos2.x(),pos2.y(),pos2.pz(),pos2.t());
-        HepMC3::GenVertexPtr v3=std::make_shared<HepMC3::GenVertex>(pos3);
+        HepMC3::FourVector pos3(pos2.x(),pos2.y(),pos2.z(),pos2.t());
+        auto v3=std::make_shared<HepMC3::GenVertex>(pos3);
         n->add_vertex(v3);
         vertexmap2to3[*v2]=v3;
     }
@@ -224,8 +224,8 @@ HepMC3::GenEvent*  ConvertHepMCGenEvent_2to3(const HepMC::GenEvent& evt, std::sh
     {
 
         HepMC::FourVector mom2=(*p2)->momentum();
-        HepMC3::FourVector mom3=HepMC3::FourVector(mom2.px(),mom2.py(),mom2.pz(),mom2.e());
-        HepMC3::GenParticlePtr p3= std::make_shared<HepMC3::GenParticle>(mom3,(*p2)->pdg_id(),(*p2)->status());
+        HepMC3::FourVector mom3(mom2.px(),mom2.py(),mom2.pz(),mom2.e());
+        auto p3= std::make_shared<HepMC3::GenParticle>(mom3,(*p2)->pdg_id(),(*p2)->status());
         /// we set it always as there is no way to check if it is set
         p3->set_generated_mass((*p2)->generated_mass());
         particlemap2to3[*p2]=p3;
@@ -255,7 +255,7 @@ HepMC3::GenEvent*  ConvertHepMCGenEvent_2to3(const HepMC::GenEvent& evt, std::sh
         if (std::abs(p3_phi->value())>std::numeric_limits<double>::epsilon() || std::abs(p3_theta->value())>std::numeric_limits<double>::epsilon())
         {
             p3->add_attribute("theta",p3_theta);
-            p3->add_attribute("phi",p3_theta);
+            p3->add_attribute("phi",p3_phi);
         }
 
         std::vector<int> flv;

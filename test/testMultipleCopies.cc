@@ -4,6 +4,9 @@
 // garren@fnal.gov, January 2008
 // Multiple events in memory at the same time
 // run with valgrind or some other leak checker
+//
+// -- Purpose: Verifies handling of multiple events kept in memory simultaneously.
+//
 //////////////////////////////////////////////////////////////////////////
 //
 
@@ -162,7 +165,7 @@ int main()
         evt7.clear();
         evt8.clear();
     }
-    bool passed=(
+    const bool passed=(
                     (COMPARE_ASCII_FILES("testMultipleCopies1.out","testMultipleCopies2.out")==0)
                     &&
                     (COMPARE_ASCII_FILES("testMultipleCopies1.out","testMultipleOriginals.out")==0)

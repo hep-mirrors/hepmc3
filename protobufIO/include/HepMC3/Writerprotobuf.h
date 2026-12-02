@@ -81,8 +81,6 @@ public:
   void write_run_info();
 
 private:
-
-
   /** @brief Write non-event front matter to the output stream. */
   void start_file();
 
@@ -92,12 +90,18 @@ private:
    * constructed with the string constructor, it is null otherwise.
    */
   std::unique_ptr<std::ofstream> m_out_file;
+  /** @brief Passed in shared_ptr to an output stream
+   *
+   * @details This is non-null and shared by this class if constructed with the
+   * stream constructor
+   */
+  std::shared_ptr<std::ostream> m_shared_stream;
   /** @brief The stream object that is written to
    *
    * @details If constructed with the string constructor, this just points to
    * m_out_file.get())
    */
-  std::ostream *m_out_stream;
+  std::ostream *m_out_stream = nullptr;
 
   /** @brief The number of events written to the stream */
   size_t m_events_written;

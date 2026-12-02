@@ -1,7 +1,9 @@
 // -*- C++ -*-
 //
 // This file is part of HepMC
-// Copyright (C) 2014-2023 The HepMC collaboration (see AUTHORS for details)
+// Copyright (C) 2014-2026 The HepMC collaboration (see AUTHORS for details)
+//
+// -- Purpose: Verifies multi-threaded reading of HepMC IO_GenEvent files.
 //
 #include "HepMC3/GenEvent.h"
 #include "HepMC3/ReaderAscii.h"
@@ -25,6 +27,7 @@ int main()
             printf("End of file reached. Exit.\n");
             break;
         }
+        evt.set_run_info(nullptr);
         inputA_events.push_back(evt);
     }
     inputA.close();

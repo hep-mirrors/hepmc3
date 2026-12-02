@@ -1,33 +1,28 @@
+# Utility module for test helpers: provides functions for path handling, file labeling,
+# and other common utilities used across the Python test suite.
 import re
 import sys, os, math
 
 
 def python_label():
     v = sys.version_info
-    impl = ""
-    try:
-        pypyv = sys.pypy_version_info
-        impl = "pypy"
-        print(pypyv)
-    except:
-        pass
-    a = str(impl) + str(v[0]) + "." + str(v[1]) + "." + str(v[2])
+    a = str(v[0]) + "." + str(v[1]) + "." + str(v[2])
     print(a)
     return a
 
 
 def update_path():
     try:
-     os.add_dll_directory(os.path.abspath(os.path.join(os.pardir, python_label())))
-     os.add_dll_directory(os.getcwd())
-     for val in str(os.getenv("PATH")).split(',:;'):
-       os.add_dll_directory(os.path.abspath(val))
-     for val in str(os.getenv("LD_LIBRARY_PATH")).split(',:;'):
-       os.add_dll_directory(os.path.abspath(val))
-     for val in str(os.getenv("DYLD_LIBRARY_PATH")).split(',:;'):
-       os.add_dll_directory(os.path.abspath(val))
+        os.add_dll_directory(os.path.abspath(os.path.join(os.pardir, python_label())))
+        os.add_dll_directory(os.getcwd())
+        for val in str(os.getenv("PATH")).split(",:;"):
+            os.add_dll_directory(os.path.abspath(val))
+        for val in str(os.getenv("LD_LIBRARY_PATH")).split(",:;"):
+            os.add_dll_directory(os.path.abspath(val))
+        for val in str(os.getenv("DYLD_LIBRARY_PATH")).split(",:;"):
+            os.add_dll_directory(os.path.abspath(val))
     except:
-     pass
+        pass
     return [os.path.abspath(os.path.join(os.pardir, python_label()))] + [os.getcwd()] + sys.path
 
 
@@ -53,6 +48,7 @@ def COMPARE_ASCII_FILES(f1, f2):
     file1.close()
     file2.close()
     return 0
+
 
 def fuse_equal(a, b, rtol=0.00001, atol=0.000001):
     if abs(1.0 * a - 1.0 * b) < atol:

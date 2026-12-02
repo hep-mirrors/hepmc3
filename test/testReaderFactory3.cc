@@ -1,7 +1,9 @@
 // -*- C++ -*-
 //
 // This file is part of HepMC
-// Copyright (C) 2014-2023 The HepMC collaboration (see AUTHORS for details)
+// Copyright (C) 2014-2026 The HepMC collaboration (see AUTHORS for details)
+//
+// -- Purpose: Verifies multi-threaded reader factory usage.
 //
 #if defined(__linux__) || defined(__darwin__)|| defined(__APPLE__) || defined(__FreeBSD__) || defined(__sun)
 #include "HepMC3/GenEvent.h"
@@ -80,7 +82,7 @@ void  reader_function(int * result)
 int main()
 {
     unlink("frominputReaderFactory3.hepmc");
-    int  returnValuemkfifo = mkfifo("frominputReaderFactory3.hepmc", 0666);
+    const int  returnValuemkfifo = mkfifo("frominputReaderFactory3.hepmc", 0666);
     if ( returnValuemkfifo == 0 ) {
         printf("FIFO created.\n");
     } else {
@@ -91,7 +93,7 @@ int main()
     std::vector<std::thread> threads;
     threads.reserve(2);
     std::vector<int> results{0,0};
-    std::thread readt(reader_function, &(results[0]));
+    std::thread readt(reader_function, results.data());
     std::thread writet(writer_function, &(results[1]));
     readt.join();
     writet.join();
@@ -101,7 +103,7 @@ int main()
 
     }
 
-    int returnValueunlink = unlink("frominputReaderFactory3.hepmc");
+    const int returnValueunlink = unlink("frominputReaderFactory3.hepmc");
     if (returnValueunlink == 0) {
         printf("FIFO deleted.\n");
     } else {

@@ -1,7 +1,9 @@
 // -*- C++ -*-
 //
 // This file is part of HepMC
-// Copyright (C) 2014-2023 The HepMC collaboration (see AUTHORS for details)
+// Copyright (C) 2014-2026 The HepMC collaboration (see AUTHORS for details)
+//
+// -- Purpose: Verifies LHEF input reading and asciiv3 output writing.
 //
 #include "HepMC3/GenEvent.h"
 #include "HepMC3/ReaderLHEF.h"
@@ -16,7 +18,7 @@ int main()
     while( !inputA.failed() )
     {
         GenEvent evt(Units::GEV,Units::MM);
-        bool read_res =  inputA.read_event(evt);
+        const bool read_res = inputA.read_event(evt);
         if (!read_res && !inputA.failed()) {
             printf("Error reading event from LHE file. Exit.\n");
             return 1;
