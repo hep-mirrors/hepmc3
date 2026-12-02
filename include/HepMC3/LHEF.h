@@ -1,14 +1,16 @@
 // -*- C++ -*-
 #ifndef HEPMC3_LHEF_H
 #define HEPMC3_LHEF_H
-//
-// This is the declaration of the Les Houches Event File classes,
-// implementing a simple C++ parser/writer for Les Houches Event files.
-// Copyright (C) 2009-2023 Leif Lonnblad
-//
-// The code is licenced under LGPLv3+, see COPYING for details.
-// Please respect the MCnet academic guidelines, see GUIDELINES for details.
-//
+
+/**
+ * @file LHEF.h 
+ * @brief This is the declaration of the Les Houches Event File classes,
+ * implementing a simple C++ parser/writer for Les Houches Event files.
+ * Copyright (C) 2009-2024 Leif Lonnblad
+ *
+ * The code is licenced under LGPLv3+, see COPYING for details.
+ * Please respect the MCnet academic guidelines, see GUIDELINES for details.
+ */
 
 #include <iostream>
 #include <iomanip>
@@ -23,7 +25,11 @@
 #include <cstdlib>
 #include <cmath>
 #include <limits>
+#include <algorithm>
+#include <cctype>
+
 #ifndef M_PI
+/** @brief pi constant used when not defined by the system math headers. */
 #define M_PI 3.14159265358979323846264338327950288
 #endif
 
@@ -47,7 +53,7 @@ struct OAttr {
   /**
    * Constructor
    */
-  OAttr(std::string n, const T & v): name(n), val(v) {}
+  OAttr(const std::string & n, const T & v): name(n), val(v) {}
 
   /**
    * The name of the attribute being printed.
@@ -137,7 +143,7 @@ struct XMLTag {
    * Find an attribute named \a n and set the double variable \a v to
    * the corresponding value. @return false if no attribute was found.
    */
-  bool getattr(std::string n, double & v) const {
+  bool getattr(const std::string & n, double & v) const {
     AttributeMap::const_iterator it = attr.find(n);
     if ( it == attr.end() ) return false;
     v = std::atof(it->second.c_str());
@@ -149,7 +155,7 @@ struct XMLTag {
    * true if the corresponding value is "yes". @return false if no
    * attribute was found.
    */
-  bool getattr(std::string n, bool & v) const {
+  bool getattr(const std::string & n, bool & v) const {
     AttributeMap::const_iterator it = attr.find(n);
     if ( it == attr.end() ) return false;
     if ( it->second == "yes" ) v = true;
@@ -160,7 +166,7 @@ struct XMLTag {
    * Find an attribute named \a n and set the long variable \a v to
    * the corresponding value. @return false if no attribute was found.
    */
-  bool getattr(std::string n, long & v) const {
+  bool getattr(const std::string & n, long & v) const {
     AttributeMap::const_iterator it = attr.find(n);
     if ( it == attr.end() ) return false;
     v = std::atoi(it->second.c_str());
@@ -171,7 +177,7 @@ struct XMLTag {
    * Find an attribute named \a n and set the long variable \a v to
    * the corresponding value. @return false if no attribute was found.
    */
-  bool getattr(std::string n, int & v) const {
+  bool getattr(const std::string & n, int & v) const {
     AttributeMap::const_iterator it = attr.find(n);
     if ( it == attr.end() ) return false;
     v = int(std::atoi(it->second.c_str()));
@@ -182,7 +188,7 @@ struct XMLTag {
    * Find an attribute named \a n and set the string variable \a v to
    * the corresponding value. @return false if no attribute was found.
    */
-  bool getattr(std::string n, std::string & v) const {
+  bool getattr(const std::string &n, std::string & v) const {
     AttributeMap::const_iterator it = attr.find(n);
     if ( it == attr.end() ) return false;
     v = it->second;
@@ -196,7 +202,7 @@ struct XMLTag {
    * by leftover (if not null).
    */
   static std::vector<XMLTag*> findXMLTags(std::string str,
-                                          std::string * leftover = 0) {
+                                          std::string * leftover = nullptr) {
     std::vector<XMLTag*> tags;
     pos_t curr = 0;
 
@@ -208,6 +214,21 @@ struct XMLTag {
       // Check for comments
       if ( begin != end && str.find("<!--", curr) == begin ) {
         pos_t endcom = str.find("-->", begin);
+        tags.push_back(new XMLTag());
+        if ( endcom == end ) {
+          tags.back()->contents = str.substr(curr);
+          if ( leftover ) *leftover += str.substr(curr);
+          return tags;
+        }
+        tags.back()->contents = str.substr(curr, endcom - curr);
+        if ( leftover ) *leftover += str.substr(curr, endcom - curr);
+        curr = endcom;
+        continue;
+      }
+
+      // Check for character data
+      if ( begin != end && str.find("<![CDATA[", curr) == begin ) {
+        pos_t endcom = str.find("]]>", begin);
         tags.push_back(new XMLTag());
         if ( endcom == end ) {
           tags.back()->contents = str.substr(curr);
@@ -357,7 +378,8 @@ struct TagBase {
   /**
    * Main constructor stores the attributes and contents of a tag.
    */
-  TagBase(const AttributeMap & attr, std::string conts = std::string()): attributes(attr), contents(conts) {}
+  TagBase(const AttributeMap & attr, const std::string &conts = std::string())
+    : attributes(attr), contents(conts) {}
 
   /**
    * Find an attribute named \a n and set the double variable \a v to
@@ -365,7 +387,7 @@ struct TagBase {
    * the list if found and \a erase is true. @return false if no
    * attribute was found.
    */
-  bool getattr(std::string n, double & v, bool erase = true) {
+  bool getattr(const std::string & n, double & v, bool erase = true) {
     AttributeMap::iterator it = attributes.find(n);
     if ( it == attributes.end() ) return false;
     v = std::atof(it->second.c_str());
@@ -379,7 +401,7 @@ struct TagBase {
    * attribute from the list if found and \a erase is true. @return
    * false if no attribute was found.
    */
-  bool getattr(std::string n, bool & v, bool erase = true) {
+  bool getattr(const std::string & n, bool & v, bool erase = true) {
     AttributeMap::iterator it = attributes.find(n);
     if ( it == attributes.end() ) return false;
     if ( it->second == "yes" ) v = true;
@@ -393,7 +415,7 @@ struct TagBase {
    * the list if found and \a erase is true. @return false if no
    * attribute was found.
    */
-  bool getattr(std::string n, long & v, bool erase = true) {
+  bool getattr(const std::string & n, long & v, bool erase = true) {
     AttributeMap::iterator it = attributes.find(n);
     if ( it == attributes.end() ) return false;
     v = std::atoi(it->second.c_str());
@@ -407,7 +429,7 @@ struct TagBase {
    * the list if found and \a erase is true. @return false if no
    * attribute was found.
    */
-  bool getattr(std::string n, int & v, bool erase = true) {
+  bool getattr(const std::string & n, int & v, bool erase = true) {
     AttributeMap::iterator it = attributes.find(n);
     if ( it == attributes.end() ) return false;
     v = int(std::atoi(it->second.c_str()));
@@ -421,7 +443,7 @@ struct TagBase {
    * the list if found and \a erase is true. @return false if no
    * attribute was found.
    */
-  bool getattr(std::string n, std::string & v, bool erase = true) {
+  bool getattr(const std::string & n, std::string & v, bool erase = true) {
     AttributeMap::iterator it = attributes.find(n);
     if ( it == attributes.end() ) return false;
     v = it->second;
@@ -442,7 +464,7 @@ struct TagBase {
    * Print out end of tag marker. Print contents if not empty else
    * print simple close tag.
    */
-  void closetag(std::ostream & file, std::string tag) const {
+  void closetag(std::ostream & file, const std::string & tag) const {
     if ( contents.empty() )
       file << "/>\n";
     else if ( contents.find('\n') != std::string::npos )
@@ -1138,6 +1160,7 @@ struct WeightGroup : public TagBase {
    */
   WeightGroup(const XMLTag & tag, int groupIndex, std::vector<WeightInfo> & wiv)
     : TagBase(tag.attr) {
+    getattr("name", name);
     getattr("type", type);
     getattr("combine", combine);
     for ( int i = 0, N = tag.tags.size(); i < N; ++i ) {
@@ -1151,7 +1174,14 @@ struct WeightGroup : public TagBase {
   }
 
   /**
+   * The name.
+   */
+  std::string name;
+
+  /**
    * The type.
+   *
+   * @deprecated Legacy MadGraph 2 naming for weight groups.
    */
   std::string type;
 
@@ -1558,6 +1588,8 @@ struct PDFInfo : public TagBase {
     getattr("p2", p2);
     getattr("x1", x1);
     getattr("x2", x2);
+    std::istringstream iss(tag.contents);
+    if ( ! ( iss >> xf1 >> xf2 ) ) xf1 = xf2 = -1.0;
   }
 
   /**
@@ -1680,15 +1712,17 @@ public:
       if ( tag.name.empty() ) junk += tag.contents;
 
       if ( tag.name == "initrwgt" ) {
-        for ( int j = 0, M = tag.tags.size(); j < M; ++j ) {
-          if ( tag.tags[j]->name == "weightgroup" )
-            weightgroup.push_back(WeightGroup(*tag.tags[j], weightgroup.size(),
-                                              weightinfo));
-          if ( tag.tags[j]->name == "weight" )
-            weightinfo.push_back(WeightInfo(*tag.tags[j]));
-
-        }
+        readInitrwgt(tag);
       }
+      //   for ( int j = 0, M = tag.tags.size(); j < M; ++j ) {
+      //     if ( tag.tags[j]->name == "weightgroup" )
+      //       weightgroup.push_back(WeightGroup(*tag.tags[j], weightgroup.size(),
+      //                                         weightinfo));
+      //     if ( tag.tags[j]->name == "weight" )
+      //       weightinfo.push_back(WeightInfo(*tag.tags[j]));
+
+      //   }
+      // }
       if ( tag.name == "weightinfo" ) {
         weightinfo.push_back(WeightInfo(tag));
       }
@@ -1735,10 +1769,34 @@ public:
 
     }
 
+    mapWeightNames();
+
+  }
+
+
+  /**
+   * Create a map of all wewightnames to the corresponding indices in
+   * the weigthinfo.
+   */
+  void mapWeightNames() {
     weightmap.clear();
     for ( int i = 0, N = weightinfo.size(); i < N; ++i )
       weightmap[weightinfo[i].name] = i + 1;
+  }
 
+  /**
+   * Helper function to read in weight information if present.
+   */
+  void readInitrwgt(const XMLTag & tag) {
+    if ( tag.name == "initrwgt" ) {
+      for ( int j = 0, M = tag.tags.size(); j < M; ++j ) {
+        if ( tag.tags[j]->name == "weightgroup" )
+          weightgroup.push_back(WeightGroup(*tag.tags[j], weightgroup.size(),
+                                            weightinfo));
+        if ( tag.tags[j]->name == "weight" )
+          weightinfo.push_back(WeightInfo(*tag.tags[j]));   
+      }
+    }
   }
 
   /// @}
@@ -1751,11 +1809,26 @@ public:
    */
   std::string weightNameHepMC(int i) const {
     std::string name;
-    if ( i < 0 || i >= (int)weightinfo.size() ) return name;
-    if ( weightinfo[i].inGroup >= 0 )
-      name = weightgroup[weightinfo[i].inGroup].type + "/"
-        +  weightgroup[weightinfo[i].inGroup].combine + "/";
+
+    // Return empty name if outside the range
+    /// @todo Flag an error, or is the empty return enough?
+    if ( i < 0 || i >= static_cast<int>(weightinfo.size()) ) return name;
+
+    // Prefix with weight-group info if it exists, and combine is not None/none/NONE/...
+    if ( weightinfo[i].inGroup >= 0 ) {
+      const WeightGroup& wg = weightgroup[weightinfo[i].inGroup];
+      if (!wg.name.empty()) name +=  "GROUP=" + wg.name + "__";
+      if (!wg.combine.empty()) {
+        std::string comb_upper = wg.combine;
+        std::transform(comb_upper.begin(), comb_upper.end(), comb_upper.begin(),
+                       [](unsigned char c){ return std::toupper(c); });
+        if (comb_upper != "NONE") name += "COMBINE=" + wg.combine + "__";
+      }
+    }
+
+    // Add the specific variation name
     name += weightinfo[i].name;
+
     return name;
   }
 
@@ -1895,7 +1968,7 @@ public:
   /**
    * @return the index of the weight with the given \a name
    */
-  int weightIndex(std::string name) const {
+  int weightIndex(const std::string & name) const {
     std::map<std::string, int>::const_iterator it = weightmap.find(name);
     if ( it != weightmap.end() ) return it->second;
     return 0;
@@ -2126,7 +2199,7 @@ public:
    */
   HEPEUP()
     : NUP(0), IDPRUP(0), XWGTUP(0.0), XPDWUP(0.0, 0.0),
-      SCALUP(0.0), AQEDUP(0.0), AQCDUP(0.0), heprup(0), currentWeight(0),
+      SCALUP(0.0), AQEDUP(0.0), AQCDUP(0.0), heprup(nullptr), currentWeight(nullptr),
       ntries(1), isGroup(false) {}
 
   /**
@@ -2200,7 +2273,7 @@ public:
   HEPEUP(const XMLTag & tagin, HEPRUP & heprupin)
     : TagBase(tagin.attr), NUP(0), IDPRUP(0), XWGTUP(0.0), XPDWUP(0.0, 0.0),
       SCALUP(0.0), AQEDUP(0.0), AQCDUP(0.0), heprup(&heprupin),
-      currentWeight(0), ntries(1), isGroup(tagin.name == "eventgroup") {
+      currentWeight(nullptr), ntries(1), isGroup(tagin.name == "eventgroup") {
 
     if ( heprup->NPRUP < 0 )
       throw std::runtime_error("Tried to read events but no processes defined "
@@ -2246,7 +2319,7 @@ public:
     namedweights.clear();
     weights.clear();
     weights.resize(heprup->nWeights(),
-                   std::make_pair(XWGTUP, (WeightInfo*)(0)));
+                   std::make_pair(XWGTUP, nullptr));
     weights.front().first = XWGTUP;
     for ( int i = 1, N = weights.size(); i < N; ++i )
       weights[i].second =  &heprup->weightinfo[i - 1];
@@ -2258,7 +2331,7 @@ public:
 
       if ( tag.name == "weights" ) {
         weights.resize(heprup->nWeights(),
-                       std::make_pair(XWGTUP, (WeightInfo*)(0)));
+                       std::make_pair(XWGTUP, nullptr));
         weights.front().first = XWGTUP;
         for ( int ii = 1, NN = weights.size(); ii < NN; ++ii )
           weights[ii].second =  &heprup->weightinfo[ii - 1];
@@ -2269,7 +2342,7 @@ public:
           if ( ++iii < int(weights.size()) )
             weights[iii].first = w;
           else
-            weights.push_back(std::make_pair(w, (WeightInfo*)(0)));
+            weights.push_back(std::make_pair(w, nullptr));
       }
       if ( tag.name == "weight" ) {
         namedweights.push_back(Weight(tag));
@@ -2303,12 +2376,12 @@ public:
         namedweights[i].indices[0] = indx;
       } else {
         weights.push_back(std::make_pair(namedweights[i].weights[0],
-                                         (WeightInfo*)(0)));
+                                         nullptr));
         namedweights[i].indices[0] = weights.size() - 1;
       }
       for ( int j = 1, M = namedweights[i].weights.size(); j < M; ++j ) {
         weights.push_back(std::make_pair(namedweights[i].weights[j],
-                                         (WeightInfo*)(0)));
+                                         nullptr));
         namedweights[i].indices[j] = weights.size() - 1;
       }
     }
@@ -2363,7 +2436,7 @@ public:
            << " " << std::setw(1) << VTIMUP[i]
            << " " << std::setw(1) << SPINUP[i] << std::endl;
 
-    if ( weights.size() > 0 ) {
+    if ( weights.size() > 1 ) {
       file << "<weights>";
       for ( int i = 1, N = weights.size(); i < N; ++i )
         file << " " << weights[i].first;
@@ -2443,7 +2516,7 @@ public:
    * Return the total weight for this event (including all sub
    * evenets) for the given weight name.
    */
-  double totalWeight(std::string name) const {
+  double totalWeight(const std::string & name) const {
     return totalWeight(heprup->weightIndex(name));
   }
 
@@ -2457,7 +2530,7 @@ public:
   /**
    * Return the weight for the given weight name.
    */
-  double weight(std::string name) const {
+  double weight(const std::string & name) const {
     return weight(heprup->weightIndex(name));
   }
 
@@ -2470,7 +2543,7 @@ public:
   /**
    * Set the weight with the given name.
    */
-  bool setWeight(std::string name, double w) {
+  bool setWeight(const std::string & name, double w) {
     int i = heprup->weightIndex(name);
     if ( i >= int(weights.size()) ) return false;
     setWeight(i, w);
@@ -2536,7 +2609,7 @@ public:
       for ( int ii = 1, N = subevents.size(); ii < N; ++ii )
         for ( int j = 0, M = weights.size(); j < M; ++j )
           weights[j].first += subevents[ii]->weights[j].first;
-      currentWeight = 0;
+      currentWeight = nullptr;
     } else {
       setEvent(*subevents[i - 1]);
     }
@@ -2633,7 +2706,7 @@ public:
   /**
    * The current weight info object.
    */
-  const WeightInfo * currentWeight;
+  const WeightInfo * currentWeight = nullptr;
 
   /**
    * The weights associated with this event
@@ -2854,6 +2927,24 @@ private:
       }
     XMLTag::deleteAll(tags);
 
+    // Check if there was any initrwgt tags found in the init block.
+    bool foundrwgt = false;
+    for ( auto wi : heprup.weightinfo )
+      if ( wi.isrwgt ) { foundrwgt = true; break; }
+    
+    // If that was not the case it is possible that it was instead placed in the header block by mistake.
+    if ( !foundrwgt ) {
+      tags = XMLTag::findXMLTags(headerBlock);
+      for ( auto & htag : tags )
+        if ( htag->name == "header" ) {
+          for ( auto & tag : htag->tags )
+            if ( tag->name == "initrwgt") heprup.readInitrwgt(*tag);
+          heprup.mapWeightNames();
+         break;
+        }
+      XMLTag::deleteAll(tags);
+    }
+
     if ( !heprup.eventfiles.empty() ) openeventfile(0);
 
   }
@@ -2950,7 +3041,7 @@ protected:
    * Used internally to read a single line from the stream.
    */
   bool getline() {
-    return ( (bool)std::getline(*file, currentLine) );
+    return ( static_cast<bool> (std::getline(*file, currentLine)) );
   }
 
   /**
@@ -2973,12 +3064,12 @@ protected:
    * external stream or the internal intstream, or a separate event
    * file from a multi-file run
    */
-  std::istream * file;
+  std::istream * file = nullptr;
 
   /**
    * The original stream from where we read the init block.
    */
-  std::istream * initfile;
+  std::istream * initfile = nullptr;
 
   /**
    * A separate stream for reading multi-file runs.
@@ -3141,6 +3232,7 @@ public:
     }
     *file << "</LesHouchesEvents>" << std::endl;
   }
+
   /**
    * Add header lines consisting of XML code with this stream.
    */
@@ -3281,12 +3373,12 @@ protected:
    * The stream we are writing to. This may be a reference to an
    * external stream or the internal intstream.
    */
-  std::ostream * file;
+  std::ostream * file = nullptr;
 
   /**
    * The original stream from where we read the init block.
    */
-  std::ostream * initfile;
+  std::ostream * initfile = nullptr;
 
   /**
    * A separate stream for reading multi-file runs.
@@ -3365,7 +3457,7 @@ private:
 
 }
 
-/* \example LHEFCat.cc This is a main function which simply reads a
+/** This is an example main function which simply reads a
     Les Houches Event File from the standard input and writes it again
     to the standard output.
     This file can be downloaded from
@@ -3375,7 +3467,7 @@ private:
     to try it on.
 */
 
-/* \mainpage Les Houches Event File
+/** \page LHEF_page Les Houches Event File
 
 Here are some example classes for reading and writing Les Houches
 Event Files according to the

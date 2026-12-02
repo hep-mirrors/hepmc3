@@ -81,8 +81,6 @@ public:
   void write_run_info();
 
 private:
-
-
   /** @brief Write non-event front matter to the output stream. */
   void start_file();
 
@@ -103,7 +101,7 @@ private:
    * @details If constructed with the string constructor, this just points to
    * m_out_file.get())
    */
-  std::ostream *m_out_stream;
+  std::ostream *m_out_stream = nullptr;
 
   /** @brief The number of events written to the stream */
   size_t m_events_written;

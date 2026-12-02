@@ -38,6 +38,12 @@ public:
         m_writer = std::make_shared<T>(*(m_zstr.get()), run);
     }
 
+    /// @brief Constructor from ostream
+    WriterGZ(std::shared_ptr<std::ostream> s_stream, std::shared_ptr<GenRunInfo> run = std::shared_ptr<GenRunInfo>()) {
+        m_zstr = std::shared_ptr< std::ostream >(new ostream(*(s_stream.get()), C));
+        m_writer = std::make_shared<T>(m_zstr, run);
+    }
+
     /// @brief Destructor
     ~WriterGZ() {};
 
@@ -57,14 +63,17 @@ public:
     }
 
     /// Set the act writer's GenRunInfo object.
-    void set_run_info(std::shared_ptr<GenRunInfo> run) {  if (m_writer) m_writer->set_run_info(run); }
+    void set_run_info(std::shared_ptr<GenRunInfo> run) override {  if (m_writer) m_writer->set_run_info(run); }
 
     /// Get the act writer's GenRunInfo object.
-    std::shared_ptr<GenRunInfo> run_info() const { return m_writer?m_writer->run_info():nullptr; }
+    std::shared_ptr<GenRunInfo> run_info() const override { return m_writer?m_writer->run_info():nullptr; }
+
+    /// Return writer
+    std::shared_ptr<Writer> writer() { return m_writer;}
 
 private:
-    std::shared_ptr< std::ostream > m_zstr;  ///< Stream to write
-    std::shared_ptr<Writer> m_writer; //!< actual writter
+    std::shared_ptr< std::ostream > m_zstr = nullptr;  ///< Stream to write
+    std::shared_ptr<Writer> m_writer = nullptr; //!< actual writter
 
 };
 

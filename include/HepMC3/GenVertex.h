@@ -14,8 +14,13 @@
 #include "HepMC3/Data/GenVertexData.h"
 #include "HepMC3/FourVector.h"
 
-namespace HepMC3 {
+#if defined(HEPMC3_PROTOBUFIO) || defined(DOXYGEN)
+namespace HepMC3_pb {
+class GenEventData_GenVertexData;
+}
+#endif
 
+namespace HepMC3 {
 
 class Attribute;
 class GenEvent;
@@ -36,9 +41,13 @@ public:
     /// Constructor based on vertex data
     GenVertex( const GenVertexData& data );
 
+#if defined(HEPMC3_PROTOBUFIO) || defined(DOXYGEN)
+    /// Constructor based on protobuf messages
+    GenVertex( HepMC3_pb::GenEventData_GenVertexData const &data );
+#endif
+
     /// @}
 
-public:
 
     /// @name Accessors
     /// @{
@@ -56,9 +65,6 @@ public:
     ///
     /// @note This is not the same as id() in HepMC v2, which is now @c status()
     int id() const { return m_id; }
-
-    /// @brief set the vertex identifier
-    void set_id(int id);
 
     /// Get vertex status code
     int status() const { return m_data.status; }
@@ -125,27 +131,12 @@ public:
     /// @brief Get attribute of any type as string
     std::string attribute_as_string(const std::string& name) const;
 
-    /// @name Deprecated functionality
-    /// @{
-
-
-    /// Add incoming particle by raw pointer
-    /// @deprecated Use GenVertex::add_particle_in( const GenParticlePtr &p ) instead
-    void add_particle_in ( GenParticle *p ) { add_particle_in( GenParticlePtr(p) ); }
-
-    /// Add outgoing particle by raw pointer
-    /// @deprecated Use GenVertex::add_particle_out( const GenParticlePtr &p ) instead
-    void add_particle_out( GenParticle *p ) { add_particle_out( GenParticlePtr(p) ); }
-
-
-    /// @}
-
 
 private:
 
     /// @name Fields
     /// @{
-    GenEvent       *m_event;  //!< Parent event
+    GenEvent       *m_event= nullptr;  //!< Parent event
     int             m_id;     //!< Vertex id
     GenVertexData   m_data;   //!< Vertex data
 

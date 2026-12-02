@@ -48,7 +48,7 @@ class Attribute {
 public:
     /** @brief Default constructor */
     //Note: m_event should be set to nullptr in case event is deleted!
-    Attribute():m_is_parsed(true) {    m_event=nullptr; }
+    Attribute():m_is_parsed(true) {    m_event = nullptr; }
 
     /** @brief Virtual destructor */
     virtual ~Attribute() {}
@@ -63,7 +63,7 @@ protected:
      *  @note There should be no need for user class to ever use this constructor
      */
     //Note: m_event should be set to nullptr n case event is deleted!
-    explicit Attribute(const std::string &st):m_is_parsed(false),m_string(st) { m_event=nullptr; }
+    explicit Attribute(const std::string &st):m_is_parsed(false),m_string(st) { m_event = nullptr; }
 
     /** @brief GenEvent is a friend */
     friend class GenEvent;
@@ -142,7 +142,7 @@ protected:
 private:
     bool   m_is_parsed;             //!< Is this attribute parsed?
     std::string m_string;                //!< Raw (unparsed) string
-    const GenEvent * m_event;       //!< Possibility to be aware of the
+    const GenEvent * m_event = nullptr;       //!< Possibility to be aware of the
     //!  controlling GenEvent object.
     GenParticlePtr m_particle; //!< Particle to which assigned.
     GenVertexPtr m_vertex;      //!< Vertex to which assigned.
@@ -165,6 +165,7 @@ public:
 
     /** @brief Implementation of Attribute::from_string */
     bool from_string(const std::string &att) override {
+        if (att.empty()) return false;
         m_val = atoi( att.c_str() );
         set_is_parsed(true);
         return true;
@@ -208,6 +209,7 @@ public:
 
     /** @brief Implementation of Attribute::from_string */
     bool from_string(const std::string &att)  override {
+        if (att.empty()) return false;
         m_val = atol( att.c_str() );
         set_is_parsed(true);
         return true;
@@ -253,6 +255,7 @@ public:
 
     /** @brief Implementation of Attribute::from_string */
     bool from_string(const std::string &att)  override {
+        if (att.empty()) return false;
         m_val = atof( att.c_str() );
         set_is_parsed(true);
         return true;
@@ -300,6 +303,7 @@ public:
 
     /** @brief Implementation of Attribute::from_string */
     bool from_string(const std::string &att)  override {
+        if (att.empty()) return false;
         m_val = float(atof( att.c_str() ));
         set_is_parsed(true);
         return true;
@@ -442,6 +446,7 @@ public:
 
     /** @brief Implementation of Attribute::from_string */
     bool from_string(const std::string &att)  override {
+        if (att.empty()) return false;
         m_val = atoll( att.c_str() );
         set_is_parsed(true);
         return true;
@@ -487,7 +492,8 @@ public:
 
     /** @brief Implementation of Attribute::from_string */
     bool from_string(const std::string &att) override {
-        m_val = strtold( att.c_str(),NULL);
+        if (att.empty()) return false;
+        m_val = strtold( att.c_str(), nullptr);
         set_is_parsed(true);
         return true;
     }
@@ -536,7 +542,8 @@ public:
 
     /** @brief Implementation of Attribute::from_string */
     bool from_string(const std::string &att)  override {
-        m_val = strtoul(att.c_str(), NULL, 0);
+        if (att.empty()) return false;
+        m_val = strtoul(att.c_str(), nullptr, 10);
         set_is_parsed(true);
         return true;
     }
@@ -581,7 +588,8 @@ public:
 
     /** @brief Implementation of Attribute::from_string */
     bool from_string(const std::string &att)  override {
-        m_val = strtoul(att.c_str(), NULL, 0);
+		if (att.empty()) return false;
+        m_val = strtoul(att.c_str(), nullptr, 10);
         set_is_parsed(true);
         return true;
     }
@@ -625,7 +633,8 @@ public:
 
     /** @brief Implementation of Attribute::from_string */
     bool from_string(const std::string &att)  override {
-        m_val = strtoull(att.c_str(), NULL, 0);
+		if (att.empty()) return false;
+        m_val = strtoull(att.c_str(), nullptr, 10);
         set_is_parsed(true);
         return true;
     }

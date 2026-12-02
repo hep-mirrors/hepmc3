@@ -25,7 +25,10 @@
 
 #include "HepMC3/GenEvent.h"
 
-#include "HepMC3/Data/GenEventData.h"
+// protobuf header files
+#include "HepMC3/HepMC3.pb.h"
+
+#include "google/protobuf/io/zero_copy_stream_impl.h"
 
 #include <array>
 #include <fstream>
@@ -36,20 +39,6 @@ namespace HepMC3 {
 
 class Readerprotobuf : public Reader {
 public:
-  /**
-   * @class HepMC3::Readerprotobuf::FileHeader
-   * @brief A copy of the information contained in the protobuf file header
-   */
-  struct FileHeader {
-    std::string m_version_str;
-    unsigned int m_version_maj;
-    unsigned int m_version_min;
-    unsigned int m_version_patch;
-
-    unsigned int m_protobuf_version_maj;
-    unsigned int m_protobuf_version_min;
-    unsigned int m_protobuf_version_patch;
-  };
 
   //
   // Constructors
@@ -80,12 +69,12 @@ public:
   // Functions
   //
 public:
-  /** @brief skips the next N events
+  /** @brief skips the next n events
    *
-   *  @param[in] the number of events to skip
+   *  @param[in] n the number of events to skip
    *  @return Whether the reader can still be read from after skipping
    */
-  bool skip(const int the) override;
+  bool skip(const int n) override;
 
   /** @brief Read event from file
    *
@@ -97,22 +86,17 @@ public:
   /** @brief Close file stream */
   void close() override;
 
-  /** @brief Get the header information read from the protobuf file */
-  FileHeader const &file_header() { return m_file_header; }
-
   /** @brief Get stream error state */
   bool failed() override;
   //
   // Fields
   //
 private:
-  /** @brief Read the next protobuf message into the message buffer
+  /** @brief Read the next protobuf message digest
    *
-   * @details Fills m_msg_buffer with the next message and sets m_msg_type to
-   * signify the message type. Returns true if there is a message in the buffer
-   * ready to parse.
+   * @details Determines the type and byte length of the next payload
    */
-  bool buffer_message();
+  bool read_digest();
 
   /** @brief Parse the next protobuf message as a GenRunInfo message
    *
@@ -124,9 +108,10 @@ private:
    *
    * @param[in] skip Whether to bother actually parsing this message to a
    * GenEvent
+   * @param[out] evt output GenEvent
    * @return Whether the reader can still be read from after reading
    */
-  bool read_GenEvent(bool skip = false);
+  bool read_GenEvent(bool skip, GenEvent & evt);
 
   /** @brief Parse the next protobuf message as a Header message
    *
@@ -139,17 +124,6 @@ private:
    */
   bool read_file_start();
 
-  /** @brief The total number of event bytes read, including message frames
-   */
-  size_t m_bytes_read = 0;
-
-  /** @brief The file stream of the file being read
-   *
-   * @details This is non-null and owned by this class if constructed with the
-   * string constructor, otherwise it will be null
-   */
-  std::unique_ptr<std::ifstream> m_in_file;
-
   /** @brief Passed in shared_ptr to an input stream
    *
    * @details This is non-null and shared by this class if constructed with the
@@ -158,35 +132,19 @@ private:
   std::shared_ptr<std::istream> m_shared_stream;
   /** @brief The stream object that is read from
    *
-   * @details If constructed with the string constructor, this just points to
-   * m_in_file.get())
+   * @details If constructed with either stream constructor this lets us check
+   * we can use this to check stream status
    */
   std::istream *m_in_stream = nullptr;
 
-  /** @brief The buffer used to hold the current message binary
-   * (header/genruninfo/genevent/footer)
-   */
-  std::string m_msg_buffer;
-  /** @brief The buffer used to hold the current message digest binary
-   * (message frame)
-   */
-  std::string m_md_buffer;
-  /** @brief The type of current message
-   *
-   * @details Defined in HepMC3_pb::MessageDigest::MessageType in the proto file
-   */
-  int m_msg_type;
+  std::unique_ptr<google::protobuf::io::FileInputStream> m_inf_zcstream;       //!< File input
+  std::unique_ptr<google::protobuf::io::IstreamInputStream> m_in_zcistream;       //!< Stream input
+  google::protobuf::io::ZeroCopyInputStream *m_in_zcstream = nullptr;       //!< Zero copy input stream
 
-  /** @brief The event data parsed from the message
-   */
-  HepMC3::GenEventData m_evdata;
-
-  /** @brief A copy of the library version info stored in the proto file header
-   *
-   * @details This is a copy so as to avoid passing on protobuf header
-   * dependencies to files that include this header
-   */
-  FileHeader m_file_header;
+  HepMC3_pb::MessageDigest m_md_pb;         //!< Message digest
+  HepMC3_pb::Header m_hdr_pb;               //!< Header
+  HepMC3_pb::GenRunInfoData m_gri_pb;       //!< GenRunInfo data
+  HepMC3_pb::GenEventData m_evt_pb;         //!< GenEventInfo data
 };
 
 } // namespace HepMC3
