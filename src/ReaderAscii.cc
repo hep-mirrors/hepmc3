@@ -237,7 +237,6 @@ bool ReaderAscii::read_event(GenEvent &evt) {
       /// Insert the implicit vertices in the gaps of explicit vertices:
       /// Find the gaps looping over the explicit vertices
       int currid = -static_cast<int>(m_data.vertices.size());
-      for (const auto& iofirst: m_io_explicit_ids) std::cout << "B:" <<iofirst << std::endl;
       auto fir = m_io_implicit_ids.rbegin();
       for (const auto& iofirst: m_io_explicit_ids) {
           for (; currid < iofirst; ++currid, ++fir) {
