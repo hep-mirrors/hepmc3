@@ -114,14 +114,14 @@ public:
     template<typename GenObject_type>
     GenVertex_type<GenObject_type> vertex(GenObject_type input) const {return input ? input->end_vertex() : GenVertex_type<GenObject_type>{};}
 };
-#ifdef _MSC_VER
+#if defined(_MSC_VER) || defined(_WIN32)
 /// The thread_local will not work with DLLs, so the replacement should be thread-safe
 class SearchParents {
 public:
- std::vector<ConstGenParticlePtr> operator()(ConstGenVertexPtr input) { return parent_particles(input);}
- std::vector<GenParticlePtr> operator()(GenVertexPtr input) { return parent_particles(input);}
- std::vector<ConstGenParticlePtr> operator()(ConstGenParticlePtr input) { return grandparent_particles(input);}
- std::vector<GenParticlePtr> operator()(GenParticlePtr input) { return grandparent_particles(input);}
+ std::vector<ConstGenParticlePtr> operator()(ConstGenVertexPtr input) const { return parent_particles(input);}
+ std::vector<GenParticlePtr> operator()(GenVertexPtr input) const { return parent_particles(input);}
+ std::vector<ConstGenParticlePtr> operator()(ConstGenParticlePtr input) const { return grandparent_particles(input);}
+ std::vector<GenParticlePtr> operator()(GenParticlePtr input) const { return grandparent_particles(input);}
 };
 
 class SearchChildren {
@@ -192,7 +192,7 @@ public:
     /// @brief Operator
     virtual std::vector<ConstGenParticlePtr> operator()(ConstGenVertexPtr input) const = 0;
 
-#ifdef _MSC_VER
+#if defined(_MSC_VER) || defined(_WIN32)
 /// The thread_local will not work with VS, see https://docs.microsoft.com/en-us/cpp/error-messages/compiler-errors-1/compiler-error-c2492?redirectedfrom=MSDN&view=msvc-170
 /// Dropping the thread_local is not what was intended initially, so instead an implementation with free functions should be used.
     HEPMC3search_Relatives_EXPORT_API static const Parents PARENTS;  ///< Parents

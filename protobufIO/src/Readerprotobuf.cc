@@ -17,6 +17,9 @@
 
 #include <fcntl.h>
 #include <sys/stat.h>
+#ifdef _WIN32
+#include <io.h>
+#endif
 
 #include <cstring>
 
@@ -36,7 +39,12 @@ static size_t const MDBytesLength = 10;
 
 Readerprotobuf::Readerprotobuf(const std::string &filename) {
 
+#ifdef _WIN32
+    // Binary mode is essential on Windows: text mode would translate CR/LF and stop at 0x1A.
+    int fd = _open(filename.c_str(), _O_RDONLY | _O_BINARY);
+#else
     int fd = open(filename.c_str(), O_RDONLY);
+#endif
     if (fd < 0) {
         HEPMC3_ERROR_LEVEL(100,"Readerprotobuf: Problem opening file: " << filename)
         perror(filename.c_str());

@@ -320,7 +320,7 @@ class ifstream : public detail::strict_fstream_holder< strict_fstream::ifstream 
         new istreambuf(_fs.rdbuf()) : new istreambuf(_fs.rdbuf(), type)) {}
     explicit ifstream(const std::string& filename,
 		      std::ios_base::openmode mode = std::ios_base::in, Compression type = none)
-            : detail::strict_fstream_holder< strict_fstream::ifstream >(filename, mode),
+            : detail::strict_fstream_holder< strict_fstream::ifstream >(filename, mode | std::ios_base::binary),
             std::istream(type == none ? new istreambuf(_fs.rdbuf()) : new istreambuf(_fs.rdbuf(), type)),
 	    filename(filename),
 	    mode(mode),
