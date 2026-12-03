@@ -146,7 +146,7 @@ file(GLOB INPUTFILES "${CMAKE_CURRENT_SOURCE_DIR}/*.input")
 file(COPY ${INPUTFILES} DESTINATION ${CMAKE_CURRENT_BINARY_DIR})
 
 set(HepMC_tests testBoost testFourVector testGenHeavyIon testMass testPrint testPrintBug testPolarization testUnits testMultipleCopies testWeights testLoops testDelete testSkip1 testIO1 testIO3 testIO6 testIO7 testIO8 testIO11 testIO12 testIO13 testIO30 testIO31 testReaderFactory1
-                testSingleVertexHepMC2 testAttributes testAttributes2 testHEPEVTWrapper1 testOrder testVertexAttributes testSherpa140Crash testLHEPDF)
+                testSingleVertexHepMC2 testAttributes testAttributes2 testHEPEVTWrapper1 testOrder testVertexAttributes testSherpa140Crash testRandomStates testLHEPDF)
 
 set(HepMC_unix_tests testReaderFactory5)
 set(HepMC_root_tests testIO2 testIO4 testReaderFactory2 testRoot300 testRootTree300)
