@@ -289,7 +289,10 @@ bool ReaderAsciiHepMC2::read_event(GenEvent &evt) {
             for (const auto& f: flows) {
                 if (f.first > 0 && f.first <= static_cast<int>(m_particle_cache.size())) {
                     std::shared_ptr<VectorIntAttribute>  casted = std::dynamic_pointer_cast<VectorIntAttribute>(f.second);
-                    if (!casted) continue;//Should not happen
+                    if (!casted) {
+                        HEPMC3_ERROR_LEVEL(500, "ReaderAsciiHepMC2: error parsing flow attributes" )
+                        continue;//Should not happen
+                    }
                     std::vector<int> this_p_flow = casted->value();
                     for (size_t i = 0; i<this_p_flow.size(); i++) m_particle_cache[f.first-1]->add_attribute("flow" + std::to_string(i + 1), std::make_shared<IntAttribute>(this_p_flow[i]));
                 }
