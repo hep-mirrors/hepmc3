@@ -1,4 +1,3 @@
-#cmake/Templates/HepMC3Config.cmake.in
 @PACKAGE_INIT@
 
 set(HEPMC3_VERSION @HEPMC3_VERSION@)

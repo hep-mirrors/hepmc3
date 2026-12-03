@@ -306,7 +306,6 @@ EDM4HEP-CVMFS:
       - *oldstandalonepython
       - *oldstandalonerootIO
 
-
 .any-oldcmake-no-python: &any-oldcmake-no-python
   extends: .any
   script:
@@ -314,6 +313,7 @@ EDM4HEP-CVMFS:
       - *oldcmake
       - *oldstandaloneexamples
       - *oldstandalonerootIO
+
 
 ###########################################################################
 #Check commit messages
