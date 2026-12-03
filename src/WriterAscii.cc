@@ -257,7 +257,7 @@ void WriterAscii::write_vertex(const ConstGenVertexPtr& v) {
     if ( !pos.is_zero() ) {
         m_cursor += sprintf(m_cursor, m_vertex_long_printf_specifier.c_str(), pos.x(), pos.y(), pos.z(), pos.t() );
     } else {
-        m_cursor += sprintf(m_cursor, m_vertex_short_printf_specifier.c_str());
+        m_cursor += sprintf(m_cursor, "%s", m_vertex_short_printf_specifier.c_str());
     }
     flush();
 }
