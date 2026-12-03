@@ -69,7 +69,7 @@ int main() {
     HepMC3::ReaderAscii  inputA("testLargeVertex.hepmc");
     if(inputA.failed()) return 5;
     HepMC3::GenEvent event;
-    inputA.read_event(event);
+    if (!inputA.read_event(event) || inputA.failed()) return 6;
     inputA.close();
     return 0;
 }
