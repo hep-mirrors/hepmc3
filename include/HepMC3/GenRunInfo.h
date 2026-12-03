@@ -127,7 +127,14 @@ public:
         return m_attributes;
     }
 
-
+    /// @brief Remove contents of this run info
+    void clear() {
+	   std::lock_guard<std::recursive_mutex> lock(m_lock_attributes);
+       m_attributes.clear();
+       m_tools.clear();
+       m_weight_indices.clear();
+       m_weight_names.clear();        
+	}	
 #endif // __CINT__
 
     /// @name Methods to fill GenRunInfoData and to read it back

@@ -1,4 +1,6 @@
 --------------------------  HepMC3.3.2 --------------------------
+2026-12-03 Andrii Verbytskyi
+  *  Make sure GenRunInfo data is creares before the reading.
 2026-12-02 Andrii Verbytskyi
   *  Protect from writing out of bounds in GenEvent::read_data
 2026-11-27 Andrii Verbytskyi

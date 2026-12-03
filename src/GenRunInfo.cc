@@ -84,6 +84,7 @@ std::vector<std::string> GenRunInfo::attribute_names() const {
 }
 
 void GenRunInfo::read_data(const GenRunInfoData& data) {
+    this->clear();
     // Weight names
     set_weight_names(data.weight_names);
 
