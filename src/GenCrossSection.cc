@@ -12,6 +12,7 @@
 #include <cstring> // memcmp
 #include <iomanip>
 #include <sstream>
+#include <limits>
 
 #include "HepMC3/GenCrossSection.h"
 #include "HepMC3/GenEvent.h"
@@ -113,7 +114,16 @@ bool GenCrossSection::to_string(std::string &att) const {
 }
 
 bool GenCrossSection::operator==(const GenCrossSection& a) const {
-    return ( memcmp( static_cast<const void*>(this), static_cast<const void*>(&a), sizeof(class GenCrossSection) ) == 0 );
+             if 
+             (
+             accepted_events != a.get_accepted_events() ||
+             attempted_events != a.get_attempted_events() ||
+             cross_sections.size() != a.xsecs().size() ||
+             cross_section_errors.size() != a.xsec_errs().size()
+             )  return false;
+             for (size_t i = 0; i < cross_sections.size(); ++i )  if (std::abs(cross_sections[i]-a.xsecs()[i]) > std::numeric_limits<double>::epsilon() ) return false;
+             for (size_t i = 0; i < cross_section_errors.size(); ++i )  if (std::abs(cross_section_errors[i]-a.xsec_errs()[i]) > std::numeric_limits<double>::epsilon() ) return false;
+             return true;
 }
 
 bool GenCrossSection::operator!=(const GenCrossSection& a) const {
