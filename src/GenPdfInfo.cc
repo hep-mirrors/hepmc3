@@ -12,6 +12,7 @@
 #include <cstdio> // sprintf
 #include <cstdlib> // atoi
 #include <cstring> // memcmp
+#include <limits>
 
 #include "HepMC3/GenPdfInfo.h"
 
@@ -84,7 +85,18 @@ void GenPdfInfo::set(const int& parton_id1, const int& parton_id2, const double&
 }
 
 bool GenPdfInfo::operator==(const GenPdfInfo& a) const {
-    return ( memcmp( static_cast<const void*>(this), static_cast<const void*>(&a), sizeof(class GenPdfInfo) ) == 0 );
+             return 
+             (
+             parton_id[0] == a.parton_id[0] &&
+             parton_id[1] == a.parton_id[1] &&
+             std::abs(x[0] - a.x[0]) < std::numeric_limits<double>::epsilon() &&
+             std::abs(x[1] - a.x[1]) < std::numeric_limits<double>::epsilon() &&
+             std::abs(scale - a.scale) < std::numeric_limits<double>::epsilon() &&
+             std::abs(xf[0] - a.xf[0]) < std::numeric_limits<double>::epsilon() &&
+             std::abs(xf[1] - a.xf[1]) < std::numeric_limits<double>::epsilon() &&
+             pdf_id[0] == a.pdf_id[0] &&
+             pdf_id[1] == a.pdf_id[1]
+             );
 }
 
 bool GenPdfInfo::operator!=(const GenPdfInfo& a) const {
