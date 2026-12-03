@@ -1,5 +1,7 @@
 --------------------------  HepMC3.3.2 --------------------------
 2026-12-02 Andrii Verbytskyi
+  *  Prevent wrong event line from overflow of HEPEVT block
+2026-12-02 Andrii Verbytskyi
   *  Protect from writing out of bounds in GenEvent::read_data
 2026-11-27 Andrii Verbytskyi
   *  Protect against null pointer dereference in parents_ and children_
