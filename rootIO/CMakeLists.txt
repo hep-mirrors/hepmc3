@@ -150,6 +150,20 @@ install(DIRECTORY include/HepMC3 DESTINATION ${CMAKE_INSTALL_INCLUDEDIR} COMPONE
 # want to use the namespaced target names
 add_library(HepMC3::rootIO ALIAS HepMC3rootIO)
 
+
+if (USE_INSTALLED_HEPMC3)
+set(CONFIG_INSTALL_DIR ${CMAKE_INSTALL_DATADIR}/HepMC3rootIO/cmake)
+
+include(CMakePackageConfigHelpers)
+
+configure_package_config_file(cmake/Templates/HepMC3rootIOConfig.cmake.in
+  ${CMAKE_CURRENT_BINARY_DIR}/outputs/share/HepMC3rootIO/cmake/HepMC3rootIOConfig.cmake
+  INSTALL_DESTINATION ${CONFIG_INSTALL_DIR}
+  PATH_VARS CMAKE_INSTALL_INCLUDEDIR
+            CMAKE_INSTALL_LIBDIR
+            HEPMC3_ROOTIO_INSTALL_LIBDIR
+            )
+else()
 set(CONFIG_INSTALL_DIR ${CMAKE_INSTALL_DATADIR}/HepMC3/cmake)
 
 include(CMakePackageConfigHelpers)
@@ -159,8 +173,20 @@ configure_package_config_file(cmake/Templates/HepMC3rootIOConfig.cmake.in
   PATH_VARS CMAKE_INSTALL_INCLUDEDIR
             CMAKE_INSTALL_LIBDIR
             HEPMC3_ROOTIO_INSTALL_LIBDIR
-            INTERFACES_INSTALL_DIR)
+            )
+
+
+endif()            
 install(EXPORT HepMC3rootIOTargets
   NAMESPACE HepMC3::
   DESTINATION ${CONFIG_INSTALL_DIR}
   COMPONENT rootIOdevel)
+
+if (USE_INSTALLED_HEPMC3)
+write_basic_package_version_file(${CMAKE_CURRENT_BINARY_DIR}/outputs/share/HepMC3rootIO/cmake/HepMC3rootIOConfig-version.cmake
+  COMPATIBILITY SameMajorVersion VERSION ${THIS_PROJECT_NAME_VERSION})
+
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/outputs/share/HepMC3rootIO/cmake/HepMC3rootIOConfig.cmake
+              ${CMAKE_CURRENT_BINARY_DIR}/outputs/share/HepMC3rootIO/cmake/HepMC3rootIOConfig-version.cmake
+        DESTINATION ${CONFIG_INSTALL_DIR} COMPONENT devel)
+endif()

@@ -1,4 +1,10 @@
 @PACKAGE_INIT@
 include(CMakeFindDependencyMacro)
-find_dependency(HepMC3 ${PROJECT_VERSION})
+#find_dependency(HepMC3 ${PROJECT_VERSION})
+if(NOT TARGET HepMC3::HepMC3)
+  find_dependency(HepMC3 ${PROJECT_VERSION})
+endif()
+if(NOT TARGET ROOT::Core)
+  find_dependency(ROOT REQUIRED COMPONENTS Core RIO Tree)
+endif()
 include("${CMAKE_CURRENT_LIST_DIR}/HepMC3rootIOTargets.cmake")
