@@ -8,6 +8,7 @@
  *  @brief Implementation of \b class GenCrossSection
  *
  */
+#include <cmath> // std::abs
 #include <cstdlib> // atoi
 #include <cstring> // memcmp
 #include <iomanip>

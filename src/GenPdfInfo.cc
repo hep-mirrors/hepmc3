@@ -9,6 +9,7 @@
  *
  */
 #include <array>
+#include <cmath> // std::abs
 #include <cstdio> // sprintf
 #include <cstdlib> // atoi
 #include <cstring> // memcmp
