@@ -11,8 +11,8 @@
 using namespace HepMC3;
 int main()
 {
-	std::string fooC("10.0 1.0 100  2000");
-    std::string fooP("42 17 1.23456789e-03 9.87654321e+02 -3.45678901e-05 7.89123456e+01 2.34567890e-08 0 1");
+	const std::string fooC("10.0 1.0 100  2000");
+    const std::string fooP("42 17 1.23456789e-03 9.87654321e+02 -3.45678901e-05 7.89123456e+01 2.34567890e-08 0 1");
 
     auto e1 = std::make_shared<GenEvent>();
     auto e2 = std::make_shared<GenEvent>();
@@ -29,11 +29,11 @@ int main()
 
     auto P1 = std::make_shared<GenPdfInfo>();
     P1->from_string(fooP);
-    e1->pdf_info(P1);
+    e1->set_pdf_info(P1);
 
     auto P2 = std::make_shared<GenPdfInfo>();
     P2->from_string(fooP);
-    e2->pdf_info(P2);
+    e2->set_pdf_info(P2);
  
     if (*(e1->pdf_info().get()) != *(e2->pdf_info().get())) return 2;
 
