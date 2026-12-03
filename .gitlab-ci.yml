@@ -750,9 +750,8 @@ black:
   allow_failure: false
   needs:
     - job: build_image_Fedora44
-  only:
-    variables:
-      - $CI_SERVER_HOST=="gitlab.cern.ch"
+  rules:
+    - if: $CI_SERVER_HOST=="gitlab.cern.ch"
   script:
     - |
       if ! command -v black >/dev/null 2>&1; then
