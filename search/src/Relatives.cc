@@ -111,7 +111,7 @@ std::vector<HepMC3::GenVertexPtr>        grandparents(const HepMC3::GenVertexPtr
 /// @brief Returns grandparents of const vertex, i.e. production vertices of incoming particles.
 std::vector<HepMC3::ConstGenVertexPtr>   grandparents(const HepMC3::ConstGenVertexPtr& O) {
     std::vector<HepMC3::ConstGenVertexPtr> result;
-    if (O) for (const auto& o: O->particles_in()) if (o->end_vertex()) result.emplace_back(o->production_vertex());
+    if (O) for (const auto& o: O->particles_in()) if (o->production_vertex()) result.emplace_back(o->production_vertex());
     return result;
 }
 /// @brief Returns descendands of the same type, i.e. vertices for vertex and particles for particle
