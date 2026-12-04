@@ -519,8 +519,7 @@ Fedora45-GNU-standalonerootIO:
       - $CMAKE -S test/standalonerootIO/full_comp -B full_comp -DCMAKE_PREFIX_PATH=$TTOP/INSTALL-root/ | tee full_comp.log
       - grep -F "consumer: HepMC3_DIR=$TTOP/INSTALL-root/share/HepMC3/cmake" full_comp.log
       - grep -F "consumer: HepMC3rootIO_DIR=$TTOP/INSTALL-root/share/HepMC3/cmake" full_comp.log
-      - $CMAKE --build full_comp
-      
+      - $CMAKE --build full_comp  
   needs:
     - job: build_image_Fedora45
 
