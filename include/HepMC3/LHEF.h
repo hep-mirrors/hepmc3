@@ -2867,12 +2867,6 @@ public:
     return true;
   }
 
-  /**
-   * Alias for readEvent(HEPEUP &).
-   */
-  bool read_event(HEPEUP &event) {
-    return readEvent(event);
-  }
 
   /**
    * Return run-level LHEF information.
@@ -3313,13 +3307,6 @@ public:
   }
 
   /**
-   * Alias for writeEvent.
-   */
-  void write_event(const HEPEUP &event) {
-    writeEvent(event);
-  }
-
-  /**
    * Add header lines consisting of XML code.
    */
   virtual void headerBlock(const std::string& /*a*/) {}
@@ -3400,8 +3387,8 @@ public:
   /**
    * Add header lines consisting of XML code with this stream.
    */
-  void headerBlock(const std::string& a) override {
-    headerStream<<a;
+  void  headerBlock(const std::string& a) override {
+    headerStream<<a;;
   }
 
   /**
@@ -3576,10 +3563,13 @@ protected:
    * The directory from where we are reading files.
    */
   std::string dirpath;
+
   /**
    * Whether close() has been executed.
    */
   bool m_closed;
+
+
 
 private:
 
