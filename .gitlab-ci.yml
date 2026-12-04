@@ -213,12 +213,6 @@ EDM4HEP-CVMFS:
     - cd BUILD
     - $CTEST -j 5 --output-on-failure
     - cd $TTOP
-    - cd rootIO
-    - $CMAKE -S . -B BUILD -DUSE_INSTALLED_HEPMC3=ON -DHepMC3_DIR=$TTOP/INSTALL/share/HepMC3/cmake/ -DHEPMC3_ENABLE_TEST=ON $CACHINGFLAGS
-    - $CMAKE --build BUILD 
-    - cd BUILD
-    - $CTEST -j 5 --output-on-failure
-    - cd $TTOP
 
 .oldstandaloneexamples: &oldstandaloneexamples
     - export TTOP=$(pwd)
@@ -235,16 +229,6 @@ EDM4HEP-CVMFS:
     - cd python
     - mkdir -p BUILD
     - cd BUILD
-    - $CMAKE .. -DUSE_INSTALLED_HEPMC3=ON -DHepMC3_DIR=$TTOP/INSTALL/share/HepMC3/cmake/ -DHEPMC3_ENABLE_TEST=ON $CACHINGFLAGS
-    - make -j 4
-    - $CTEST -j 5 --output-on-failure
-    - cd $TTOP
-
-.oldstandalonerootIO: &oldstandalonerootIO
-    - export TTOP=$(pwd)
-    - cd rootIO
-    - mkdir -p BUILD
-    - cd BUILD 
     - $CMAKE .. -DUSE_INSTALLED_HEPMC3=ON -DHepMC3_DIR=$TTOP/INSTALL/share/HepMC3/cmake/ -DHEPMC3_ENABLE_TEST=ON $CACHINGFLAGS
     - make -j 4
     - $CTEST -j 5 --output-on-failure
@@ -304,7 +288,6 @@ EDM4HEP-CVMFS:
       - *oldcmake
       - *oldstandaloneexamples
       - *oldstandalonepython
-      - *oldstandalonerootIO
 
 .any-oldcmake-no-python: &any-oldcmake-no-python
   extends: .any
@@ -312,7 +295,6 @@ EDM4HEP-CVMFS:
       - *ex
       - *oldcmake
       - *oldstandaloneexamples
-      - *oldstandalonerootIO
 
 
 ###########################################################################
@@ -499,6 +481,30 @@ Fedora45-GNU-sanitizers:
   needs:
     - job: build_image_Fedora45
 
+Fedora45-GNU-standalonerootIO:
+  variables: { OS: Fedora, FREL: 45, TOOLSET: GNU,  EXTRACMAKEFLAGS: "-DHEPMC3_ENABLE_PYTHON=OFF" "-DHEPMC3_ENABLE_ROOTIO=OFF"}
+  extends: .any
+  script:
+      - *excmake
+      - *cmake
+      - TTOP=$(pwd)
+      - $CMAKE -S rootIO -B BUILD-standalonerootIO -DUSE_INSTALLED_HEPMC3=ON -DHepMC3_DIR=$TTOP/INSTALL/share/HepMC3/cmake/ -DCMAKE_INSTALL_PREFIX=$TTOP/INSTALL-standalonerootIO $CACHINGFLAGS
+      - $CMAKE --build BUILD-standalonerootIO  -j 5
+      - $CMAKE --install BUILD-standalonerootIO
+      - echo "============================="
+      - $CMAKE -S test/standalonerootIO/comp_dirs -B comp_dirs -DHepMC3_DIR=$TTOP/INSTALL/share/HepMC3/cmake -DHepMC3rootIO_DIR=$TTOP/INSTALL-standalonerootIO/share/HepMC3rootIO/cmake
+      - $CMAKE --build comp_dirs
+      - $CMAKE -S test/standalonerootIO/comp_prefix -B comp_prefix  -DCMAKE_PREFIX_PATH=$TTOP/INSTALL/:$TTOP/INSTALL-standalonerootIO
+      - $CMAKE --build comp_prefix
+      - $CMAKE -S test/standalonerootIO/pkg_dirs -B pkg_dirs -DHepMC3_DIR=$TTOP/INSTALL/share/HepMC3/cmake -DHepMC3rootIO_DIR=$TTOP/INSTALL-standalonerootIO/share/HepMC3rootIO/cmake
+      - $CMAKE --build pkg_dirs
+      - $CMAKE -S test/standalonerootIO/pkg_prefix -B pkg_prefix -DCMAKE_PREFIX_PATH=$TTOP/INSTALL/:$TTOP/INSTALL-standalonerootIO
+      - $CMAKE --build pkg_prefix
+      - $CMAKE -S test/standalonerootIO/pkg_then_comp -B pkg_then_comp -DCMAKE_PREFIX_PATH=$TTOP/INSTALL/:$TTOP/INSTALL-standalonerootIO
+      - $CMAKE --build then_comp
+  needs:
+    - job: build_image_Fedora45
+
 Fedora45-GNU-pypy:
   variables: { OS: Fedora, FREL: 45, TOOLSET: GNU,  EXTRACMAKEFLAGS: "-DHEPMC3_PYTHON_VERSIONS=3,pypy3"}
   extends: .any-cmake
@@ -515,7 +521,7 @@ Fedora44-GNU-pypy:
   variables: { OS: Fedora, FREL: 44, TOOLSET: GNU,  EXTRACMAKEFLAGS: "-DHEPMC3_PYTHON_VERSIONS=3,pypy3"}
   extends: .any-cmake
   needs:
-    - job: build_image_Gentoo
+    - job: build_image_Fedora44
 
 Fedora41-GNU:
   variables: { OS: Fedora, FREL: 41, TOOLSET: GNU,  EXTRACMAKEFLAGS: }
@@ -725,7 +731,6 @@ CentOS10-GNU-oldcmake-ranges:
       - *oldcmake
       - *oldstandaloneexamples
       - *oldstandalonepython
-      - *oldstandalonerootIO
 
 cmake_lint:
   stage: lint
