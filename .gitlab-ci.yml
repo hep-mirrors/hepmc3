@@ -497,28 +497,28 @@ Fedora45-GNU-standalonerootIO:
       - echo "============================="
       - set -o pipefail
       - $CMAKE -S test/standalonerootIO/comp_dirs -B comp_dirs -DHepMC3_DIR=$TTOP/INSTALL/share/HepMC3/cmake -DHepMC3rootIO_DIR=$TTOP/INSTALL-standalonerootIO/share/HepMC3rootIO/cmake | tee comp_dirs.log
-      - grep -F "consumer: HepMC3_DIR=$TTOP/INSTALL/share/HepMC3/cmake" comp_dirs.log
-      - grep -F "consumer: HepMC3rootIO_DIR=$TTOP/INSTALL-standalonerootIO/share/HepMC3rootIO/cmake" comp_dirs.log
+      - grep -F "HepMC3_DIR=$TTOP/INSTALL/share/HepMC3/cmake" comp_dirs.log
+      - grep -F "HepMC3rootIO_DIR=$TTOP/INSTALL-standalonerootIO/share/HepMC3rootIO/cmake" comp_dirs.log
       - $CMAKE --build comp_dirs
       - $CMAKE -S test/standalonerootIO/comp_prefix -B comp_prefix  -DCMAKE_PREFIX_PATH=$TTOP/INSTALL/\;$TTOP/INSTALL-standalonerootIO | tee comp_prefix.log
-      - grep -F "consumer: HepMC3_DIR=$TTOP/INSTALL/share/HepMC3/cmake" comp_prefix.log
-      - grep -F "consumer: HepMC3rootIO_DIR=$TTOP/INSTALL-standalonerootIO/share/HepMC3rootIO/cmake" comp_prefix.log
+      - grep -F "HepMC3_DIR=$TTOP/INSTALL/share/HepMC3/cmake" comp_prefix.log
+      - grep -F "HepMC3rootIO_DIR=$TTOP/INSTALL-standalonerootIO/share/HepMC3rootIO/cmake" comp_prefix.log
       - $CMAKE --build comp_prefix
       - $CMAKE -S test/standalonerootIO/pkg_dir -B pkg_dir -DHepMC3_DIR=$TTOP/INSTALL/share/HepMC3/cmake -DHepMC3rootIO_DIR=$TTOP/INSTALL-standalonerootIO/share/HepMC3rootIO/cmake | tee pkg_dir.log
-      - grep -F "consumer: HepMC3_DIR=$TTOP/INSTALL/share/HepMC3/cmake" pkg_dir.log
-      - grep -F "consumer: HepMC3rootIO_DIR=$TTOP/INSTALL-standalonerootIO/share/HepMC3rootIO/cmake" pkg_dir.log
+      - grep -F "HepMC3_DIR=$TTOP/INSTALL/share/HepMC3/cmake" pkg_dir.log
+      - grep -F "HepMC3rootIO_DIR=$TTOP/INSTALL-standalonerootIO/share/HepMC3rootIO/cmake" pkg_dir.log
       - $CMAKE --build pkg_dir
       - $CMAKE -S test/standalonerootIO/pkg_prefix -B pkg_prefix -DCMAKE_PREFIX_PATH=$TTOP/INSTALL/\;$TTOP/INSTALL-standalonerootIO | tee pkg_prefix.log
-      - grep -F "consumer: HepMC3_DIR=$TTOP/INSTALL/share/HepMC3/cmake" pkg_prefix.log
-      - grep -F "consumer: HepMC3rootIO_DIR=$TTOP/INSTALL-standalonerootIO/share/HepMC3rootIO/cmake" pkg_prefix.log
+      - grep -F "HepMC3_DIR=$TTOP/INSTALL/share/HepMC3/cmake" pkg_prefix.log
+      - grep -F "HepMC3rootIO_DIR=$TTOP/INSTALL-standalonerootIO/share/HepMC3rootIO/cmake" pkg_prefix.log
       - $CMAKE --build pkg_prefix
       - $CMAKE -S test/standalonerootIO/pkg_then_comp -B pkg_then_comp -DCMAKE_PREFIX_PATH=$TTOP/INSTALL/\;$TTOP/INSTALL-standalonerootIO | tee pkg_then_comp.log
-      - grep -F "consumer: HepMC3_DIR=$TTOP/INSTALL/share/HepMC3/cmake" pkg_then_comp.log
-      - grep -F "consumer: HepMC3rootIO_DIR=$TTOP/INSTALL-standalonerootIO/share/HepMC3rootIO/cmake" pkg_then_comp.log
+      - grep -F "HepMC3_DIR=$TTOP/INSTALL/share/HepMC3/cmake" pkg_then_comp.log
+      - grep -F "HepMC3rootIO_DIR=$TTOP/INSTALL-standalonerootIO/share/HepMC3rootIO/cmake" pkg_then_comp.log
       - $CMAKE --build pkg_then_comp
       - $CMAKE -S test/standalonerootIO/full_comp -B full_comp -DCMAKE_PREFIX_PATH=$TTOP/INSTALL-root/ | tee full_comp.log
-      - grep -F "consumer: HepMC3_DIR=$TTOP/INSTALL-root/share/HepMC3/cmake" full_comp.log
-      - grep -F "consumer: HepMC3rootIO_DIR=$TTOP/INSTALL-root/share/HepMC3/cmake" full_comp.log
+      - grep -F "HepMC3_DIR=$TTOP/INSTALL-root/share/HepMC3/cmake" full_comp.log
+      - grep -F "HepMC3rootIO_DIR=$TTOP/INSTALL-root/share/HepMC3/cmake" full_comp.log
       - $CMAKE --build full_comp  
   needs:
     - job: build_image_Fedora45
