@@ -580,7 +580,7 @@ int ReaderAsciiHepMC2::parse_particle_information(const char *buf) {
     {
         std::vector<int> vectorflows;
         vectorflows.resize(flows.rbegin()->first, 0); // Find the maximal flow index, fill the rest with 0 explicitly
-        for (const auto& f: flows) { vectorflows[f.first] = f.second; }
+        for (const auto& f: flows) { vectorflows[f.first-1] = f.second; }
         data_ghost->add_attribute("flows", std::make_shared<VectorIntAttribute>(vectorflows));
     }
     // Set prod_vtx link
