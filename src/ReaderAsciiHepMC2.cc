@@ -573,13 +573,14 @@ int ReaderAsciiHepMC2::parse_particle_information(const char *buf) {
         const int flowindex = atoi(cursor);
         if ( !(cursor = strchr(cursor+1, ' ')) ) return -1;
         const int flowvalue = atoi(cursor);
-        flows[flowindex] = flowvalue;
+        
+        if (flowindex > 0) flows[flowindex] = flowvalue; //flow index should not be 0
     }
     if (flowsize)
     {
         std::vector<int> vectorflows;
-        vectorflows.reserve(flows.size());
-        for (const auto& f: flows) { vectorflows.emplace_back(f.second); }
+        vectorflows.resize(flows.rbegin()->first, 0); // Find the maximal flow index, fill the rest with 0 explicitly
+        for (const auto& f: flows) { vectorflows[f.first] = f.second; }
         data_ghost->add_attribute("flows", std::make_shared<VectorIntAttribute>(vectorflows));
     }
     // Set prod_vtx link
