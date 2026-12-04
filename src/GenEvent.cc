@@ -79,6 +79,7 @@ GenEvent::~GenEvent() {
     }
     for  ( auto v = m_vertices.begin(); v != m_vertices.end(); ++v ) if (*v)  if ((*v)->m_event == this) (*v)->m_event = nullptr;
     for  ( auto p = m_particles.begin(); p != m_particles.end(); ++p ) if (*p)  if ((*p)->m_event == this)  (*p)->m_event = nullptr;
+    m_rootvertex->m_event = nullptr;
 }
 
 GenEvent& GenEvent::operator=(const GenEvent& e) {
@@ -373,6 +374,7 @@ void GenEvent::add_tree(const std::vector<GenParticlePtr> &parts) {
                 }
             }
             m_rootvertex->m_id = 0;
+            m_rootvertex->m_event = nullptr;
             while ( next != m_vertices.end() ) {
                 ++((*next++)->m_id);
             }
