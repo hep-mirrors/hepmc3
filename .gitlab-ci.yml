@@ -510,9 +510,9 @@ Fedora45-GNU-standalonerootIO:
       - grep -F "consumer: HepMC3rootIO_DIR=$TTOP/INSTALL-standalonerootIO/share/HepMC3rootIO/cmake" pkg_prefix.log
       - $CMAKE --build pkg_prefix
       - $CMAKE -S test/standalonerootIO/pkg_then_comp -B pkg_then_comp -DCMAKE_PREFIX_PATH=$TTOP/INSTALL/\;$TTOP/INSTALL-standalonerootIO | tee pkg_then_comp.log
-      - grep -F "consumer: HepMC3_DIR=$TTOP/INSTALL/share/HepMC3/cmake" then_comp.log
-      - grep -F "consumer: HepMC3rootIO_DIR=$TTOP/INSTALL-standalonerootIO/share/HepMC3rootIO/cmake" then_comp.log
-      - $CMAKE --build then_comp
+      - grep -F "consumer: HepMC3_DIR=$TTOP/INSTALL/share/HepMC3/cmake" pkg_then_comp.log
+      - grep -F "consumer: HepMC3rootIO_DIR=$TTOP/INSTALL-standalonerootIO/share/HepMC3rootIO/cmake" pkg_then_comp.log
+      - $CMAKE --build pkg_then_comp
   needs:
     - job: build_image_Fedora45
 
