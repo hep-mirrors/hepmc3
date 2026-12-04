@@ -597,7 +597,13 @@ bool GenEvent::boost(const FourVector&  delta)
 void GenEvent::clear() {
     std::lock_guard<std::recursive_mutex> lock(m_lock_attributes);
     m_event_number = 0;
+    if (m_rootvertex && m_rootvertex->m_event == this) m_rootvertex->m_event = nullptr;
     m_rootvertex = std::make_shared<GenVertex>();
+    for ( auto attm = m_attributes.begin(); attm != m_attributes.end(); ++attm) {
+        for ( auto att = attm->second.begin(); att != attm->second.end(); ++att) { if (att->second) att->second->m_event = nullptr;}
+    }
+    for  ( auto v = m_vertices.begin(); v != m_vertices.end(); ++v ) if (*v)  if ((*v)->m_event == this) (*v)->m_event = nullptr;
+    for  ( auto p = m_particles.begin(); p != m_particles.end(); ++p ) if (*p)  if ((*p)->m_event == this)  (*p)->m_event = nullptr;    
     m_weights.clear();
     m_attributes.clear();
     m_particles.clear();
