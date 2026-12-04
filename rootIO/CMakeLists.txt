@@ -4,9 +4,11 @@ if(${CMAKE_VERSION} VERSION_LESS "3.14.00")
   SET_PROPERTY(GLOBAL PROPERTY CMAKE_ROLE "PROJECT")
 endif()
 include(CheckIPOSupported)
+set(componentsuffix )
 
 option(USE_INSTALLED_HEPMC3 "Use HepMC3 rootIO as a standalone package" OFF)
 if(USE_INSTALLED_HEPMC3)
+  set(componentsuffix rootIO)
   set(${PROJECT_NAME}_VERSION 3.3.1)
   set(THIS_PROJECT_NAME ${PROJECT_NAME})
   set(THIS_PROJECT_NAME_VERSION 3.3.1)
@@ -141,28 +143,20 @@ install(DIRECTORY include/HepMC3 DESTINATION ${CMAKE_INSTALL_INCLUDEDIR} COMPONE
 add_library(HepMC3::rootIO ALIAS HepMC3rootIO)
 include(CMakePackageConfigHelpers)
 
-if(USE_INSTALLED_HEPMC3)
-  set(CONFIG_INSTALL_DIR ${CMAKE_INSTALL_DATADIR}/HepMC3rootIO/cmake)
-  configure_package_config_file(
-    cmake/Templates/HepMC3rootIOConfig.cmake.in ${CMAKE_CURRENT_BINARY_DIR}/outputs/share/HepMC3rootIO/cmake/HepMC3rootIOConfig.cmake
-    INSTALL_DESTINATION ${CONFIG_INSTALL_DIR}
-    PATH_VARS CMAKE_INSTALL_INCLUDEDIR CMAKE_INSTALL_LIBDIR HEPMC3_ROOTIO_INSTALL_LIBDIR)
-  install(EXPORT HepMC3rootIOTargets
-    NAMESPACE HepMC3::
-    DESTINATION ${CONFIG_INSTALL_DIR}
-    COMPONENT rootIOdevel)
-  write_basic_package_version_file(
-    ${CMAKE_CURRENT_BINARY_DIR}/outputs/share/HepMC3rootIO/cmake/HepMC3rootIOConfig-version.cmake
-    COMPATIBILITY SameMajorVersion
-    VERSION ${THIS_PROJECT_NAME_VERSION})
-  install(
-    FILES ${CMAKE_CURRENT_BINARY_DIR}/outputs/share/HepMC3rootIO/cmake/HepMC3rootIOConfig.cmake ${CMAKE_CURRENT_BINARY_DIR}/outputs/share/HepMC3rootIO/cmake/HepMC3rootIOConfig-version.cmake
-    DESTINATION ${CONFIG_INSTALL_DIR}
-    COMPONENT rootIOdevel)
-else()
-  set(CONFIG_INSTALL_DIR ${CMAKE_INSTALL_DATADIR}/HepMC3/cmake)
-  install(EXPORT HepMC3rootIOTargets
-    NAMESPACE HepMC3::
-    DESTINATION ${CONFIG_INSTALL_DIR}
-    COMPONENT rootIOdevel)
-endif()
+set(CONFIG_INSTALL_DIR ${CMAKE_INSTALL_DATADIR}/HepMC3${componentsuffix}/cmake)
+configure_package_config_file(
+  cmake/Templates/HepMC3rootIOConfig.cmake.in ${CMAKE_CURRENT_BINARY_DIR}/outputs/share/HepMC3${componentsuffix}/cmake/HepMC3rootIOConfig.cmake
+  INSTALL_DESTINATION ${CONFIG_INSTALL_DIR}
+  PATH_VARS CMAKE_INSTALL_INCLUDEDIR CMAKE_INSTALL_LIBDIR HEPMC3_ROOTIO_INSTALL_LIBDIR)
+install(EXPORT HepMC3rootIOTargets
+  NAMESPACE HepMC3::
+  DESTINATION ${CONFIG_INSTALL_DIR}
+  COMPONENT rootIOdevel)
+write_basic_package_version_file(
+  ${CMAKE_CURRENT_BINARY_DIR}/outputs/share/HepMC3${componentsuffix}/cmake/HepMC3rootIOConfig-version.cmake
+  COMPATIBILITY SameMajorVersion
+  VERSION ${THIS_PROJECT_NAME_VERSION})
+install(
+  FILES ${CMAKE_CURRENT_BINARY_DIR}/outputs/share/HepMC3${componentsuffix}/cmake/HepMC3rootIOConfig.cmake ${CMAKE_CURRENT_BINARY_DIR}/outputs/share/HepMC3${componentsuffix}/cmake/HepMC3rootIOConfig-version.cmake   DESTINATION ${CONFIG_INSTALL_DIR}
+  COMPONENT rootIOdevel)
+
