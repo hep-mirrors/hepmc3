@@ -573,8 +573,9 @@ int ReaderAsciiHepMC2::parse_particle_information(const char *buf) {
         const int flowindex = atoi(cursor);
         if ( !(cursor = strchr(cursor+1, ' ')) ) return -1;
         const int flowvalue = atoi(cursor);
-        
-        if (flowindex > 0) flows[flowindex] = flowvalue; //flow index should not be 0
+         //flow index should not be 0
+        if (flowindex <= 0) { HEPMC3_WARNING_LEVEL(500,"ReaderAsciiHepMC2: wrong flow index " << flowindex ); continue; }
+        flows[flowindex] = flowvalue;
     }
     if (flowsize)
     {
