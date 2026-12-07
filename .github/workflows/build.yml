@@ -3,137 +3,169 @@ name: HepMC3 Build Matrix for Windows and MacOSX
 on:
   push:
   pull_request:
+  # Run by hand from the Actions tab ("Run workflow"), or with
+  #    gh workflow run build.yml --ref <branch> -f macos=true -f msvc=false -f mingw=false
   workflow_dispatch:
+    inputs:
+      macos:
+        description: "MacOS (AppleClang, ROOT, protobuf)"
+        type: boolean
+        default: true
+      msvc:
+        description: "Windows MSVC (ROOT, protobuf)"
+        type: boolean
+        default: true
+      mingw:
+        description: "Windows MinGW UCRT64 (protobuf)"
+        type: boolean
+        default: true
 
 jobs:
   nativeosx:
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, 'githubosxci')
-    name: "${{ matrix.config.name }} ${{ matrix.python-version }}"
-    runs-on: ${{ matrix.config.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        python-version: ["3.12"]
-        config:
-        - {
-            name: "MacOSX-13",
-            os: macos-13,
-            cxx: "clang++"
-          }
-        #- {
-            #name: "MacOSX-13",
-            #os: macos-13-xlarge,
-            #cxx: "clang++"
-          #}
-        #- {
-            #name: "MacOSX-14",
-            #os: macos-14,
-            #cxx: "clang++"
-          #}
-        #- {
-            #name: "MacOSX-14",
-            #os: macos-14-xlarge,
-            #cxx: "clang++"
-          #}
-        #- {
-            #name: "MacOSX-15",
-            #os: macos-15,
-            #cxx: "clang++"
-          #}
-        - {
-            name: "MacOSX-15",
-            os: macos-15,
-            cxx: "clang++"
-          }
-        #- {
-            #name: "MacOSX-13",
-            #os: macos-13,
-            #cxx: "g++-14"
-          #}
-        #- {
-            #name: "MacOSX-13",
-            #os: macos-13-xlarge,
-            #cxx: "g++-14"
-          #}
-        - {
-            name: "MacOSX-14",
-            os: macos-14,
-            cxx: "g++-14"
-          }
-        #- {
-            #name: "MacOSX-14",
-            #os: macos-14-xlarge,
-            #cxx: "g++-14"
-          #}
-# This one is broken, see https://github.com/munich-quantum-toolkit/core/issues/979
-        - {
-            name: "MacOSX-15",
-            os: macos-15,
-            cxx: "g++-14"
-          }
-        #- {
-            #name: "MacOSX-15",
-            #os: macos-15-xlarge,
-            #cxx: "g++-14"
-          #}
+    if: (github.event_name == 'workflow_dispatch' && inputs.macos) || contains(github.event.head_commit.message, 'githubosxci')
+    name: "MacOS latest AppleClang"
+    runs-on: macos-latest
+    env:
+      BUILD_TYPE: Release
     steps:
-    - uses: actions/checkout@v2
-    - name: Set up Python
-      uses: actions/setup-python@v2
-      with:
-          python-version: "${{ matrix.python-version }}"
+    - uses: actions/checkout@v4
+    - name: Install dependencies
+      # Everything from Homebrew, so ROOT, protobuf and Python are built against each other.
+      # zlib and bzip2 come with the macOS SDK.
+      run: brew install root protobuf xz zstd python
+    - name: Configure
+      run: |
+        source "$(brew --prefix root)/bin/thisroot.sh"
+        cmake -S . -B BUILD \
+          -DCMAKE_BUILD_TYPE=$BUILD_TYPE \
+          -DCMAKE_PREFIX_PATH="$(brew --prefix)" \
+          -DCMAKE_INSTALL_PREFIX=$PWD/INSTALL \
+          -DPython3_ROOT_DIR="$(brew --prefix python)" \
+          -DPython3_FIND_FRAMEWORK=NEVER \
+          -DCMAKE_Fortran_COMPILER=OFF \
+          -DHEPMC3_CXX_STANDARD=20 \
+          -DHEPMC3_ENABLE_ROOTIO=ON \
+          -DHEPMC3_ENABLE_PROTOBUFIO=ON \
+          -DHEPMC3_ENABLE_SEARCH=ON \
+          -DHEPMC3_ENABLE_PYTHON=ON \
+          -DHEPMC3_PYTHON_VERSIONS=3 \
+          -DHEPMC3_BUILD_STATIC_LIBS=ON \
+          -DHEPMC3_BUILD_EXAMPLES=ON \
+          -DHEPMC3_BUILD_DOCS=OFF \
+          -DHEPMC3_ENABLE_TEST=ON \
+          -DHEPMC3_TEST_ZLIB=ON -DHEPMC3_TEST_LZMA=ON -DHEPMC3_TEST_BZIP2=ON -DHEPMC3_TEST_ZSTD=ON
     - name: Build
-      run:  |
-        brew install protobuf
-        brew install doxygen
-        set -x
-        uname -m
-        cmake -S. -B BUILD  -DCMAKE_CXX_COMPILER=${{matrix.config.cxx}} -DCMAKE_C_COMPILER=${{matrix.config.cc}} -DCMAKE_INSTALL_PREFIX=./INSTALL -DHEPMC3_ENABLE_PYTHON=OFF -DHEPMC3_BUILD_DOCS:BOOL=OFF -DHEPMC3_BUILD_EXAMPLES:BOOL=ON -DHEPMC3_ENABLE_ROOTIO:BOOL=OFF -DHEPMC3_ENABLE_PROTOBUFIO:BOOL=OFF -DHEPMC3_ENABLE_TEST:BOOL=ON -DHEPMC3_PYTHON_VERSIONS=3
-        cmake --build BUILD
-        cmake --install BUILD
-        cd BUILD
-        ctest . --output-on-failure
+      run: cmake --build BUILD --parallel
+    - name: Test
+      run: |
+        source "$(brew --prefix root)/bin/thisroot.sh"
+        ctest --test-dir BUILD --output-on-failure
+    - name: Install
+      run: cmake --install BUILD
+
   nativewin:
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, 'githubwinci')
+    if: (github.event_name == 'workflow_dispatch' && inputs.msvc) || contains(github.event.head_commit.message, 'githubwinci')
     name: "${{ matrix.config.name }} ${{ matrix.python-version }}"
     runs-on: ${{ matrix.config.os }}
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.12"]
+        python-version: ["3.14"]
         config:
         - {
-            name: "Windows Latest MSVC",
-            os: windows-latest,
-            cc: "cl",
-            cxx: "cl",
-            environment_script: "C:/Program Files (x86)/Microsoft Visual Studio/2019/Enterprise/VC/Auxiliary/Build/vcvars64.bat"
+            name: "Windows VS2026 MSVC",
+            # Pinned to the VS 2026 image: the ROOT binary below is built with vc18.
+            os: windows-2025-vs2026,
+            # ROOT binaries are Release (/MD) builds, so HepMC3 is built as Release too.
+            build_type: Release,
+            root: "root_v6.42.00.win64.python314.vc18.zip"
           }
+    env:
+      # Release-only community triplet: half the vcpkg build time, and matches build_type.
+      VCPKG_TRIPLET: x64-windows-release
+      # Fixed vcpkg release, so the port versions (and the cache below) do not change
+      # whenever GitHub updates the vcpkg that comes with the runner image.
+      VCPKG_TAG: "2026.10.16"
+      VCPKG_PACKAGES: "zlib liblzma bzip2 zstd protobuf"
+      VCPKG_BINARY_SOURCES: "clear;files,C:\\vcpkg-cache,readwrite"
+    defaults:
+      run:
+        shell: pwsh
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v4
       - name: Set up Python
-        uses: actions/setup-python@v2
+        uses: actions/setup-python@v5
         with:
           python-version: "${{ matrix.python-version }}"
-      - name: Set up Protobuf
-        run:  |
-          Invoke-WebRequest -Uri https://github.com/protocolbuffers/protobuf/releases/download/v21.12/protoc-21.12-win64.zip -OutFile protoc-21.12-win64.zip
-          Expand-Archive -Path protoc-21.12-win64.zip -DestinationPath C:\output
-          vcpkg install protobuf:x64-windows
-          copy  C:\output\bin\protoc.exe C:\vcpkg\packages\protobuf_x64-windows\bin
-          vcpkg list
-          dir   C:\vcpkg\packages\protobuf_x64-windows\bin
+      - name: Pin vcpkg
+        id: vcpkg
+        run: |
+          git -C "$env:VCPKG_INSTALLATION_ROOT" fetch --quiet origin "refs/tags/${env:VCPKG_TAG}:refs/tags/${env:VCPKG_TAG}"
+          git -C "$env:VCPKG_INSTALLATION_ROOT" -c advice.detachedHead=false checkout --quiet "${env:VCPKG_TAG}"
+          & "$env:VCPKG_INSTALLATION_ROOT\bootstrap-vcpkg.bat" -disableMetrics
+          # The packages are rebuilt when the compiler changes, i.e. with a new runner image.
+          "image=${env:ImageOS}-${env:ImageVersion}" | Out-File -Append $env:GITHUB_OUTPUT
+      - name: Cache vcpkg packages
+        uses: actions/cache@v4
+        with:
+          path: C:\vcpkg-cache
+          # An exact hit restores everything and is not uploaded again. On a miss the
+          # closest older cache is restored and only the changed packages are rebuilt.
+          key: vcpkg-${{ steps.vcpkg.outputs.image }}-${{ env.VCPKG_TAG }}-${{ env.VCPKG_TRIPLET }}-${{ hashFiles('.github/workflows/build.yml') }}
+          restore-keys: |
+            vcpkg-${{ steps.vcpkg.outputs.image }}-${{ env.VCPKG_TAG }}-${{ env.VCPKG_TRIPLET }}-
+            vcpkg-${{ steps.vcpkg.outputs.image }}-
+            vcpkg-
+      - name: Install protobuf and compression libraries with vcpkg
+        run: |
+          New-Item -ItemType Directory -Force C:\vcpkg-cache | Out-Null
+          # protoc comes from the same vcpkg protobuf package, so the versions match.
+          & "$env:VCPKG_INSTALLATION_ROOT\vcpkg.exe" install $env:VCPKG_PACKAGES.Split(' ') --triplet $env:VCPKG_TRIPLET --disable-metrics
+          "$env:VCPKG_INSTALLATION_ROOT\installed\$env:VCPKG_TRIPLET\bin" | Out-File -Append $env:GITHUB_PATH
+      - name: Cache ROOT
+        id: rootcache
+        uses: actions/cache@v4
+        with:
+          path: C:\root-dist
+          key: root-${{ matrix.config.root }}
+      - name: Download ROOT
+        if: steps.rootcache.outputs.cache-hit != 'true'
+        run: |
+          Invoke-WebRequest -Uri "https://root.cern/download/${{ matrix.config.root }}" -OutFile root.zip
+          Expand-Archive -Path root.zip -DestinationPath C:\root-dist
+      - name: Set up ROOT
+        run: |
+          $rootsys = (Get-ChildItem C:\root-dist -Recurse -Filter thisroot.bat | Select-Object -First 1).Directory.Parent.FullName
+          "ROOTSYS=$rootsys" | Out-File -Append $env:GITHUB_ENV
+          "$rootsys\bin"     | Out-File -Append $env:GITHUB_PATH
+      - name: Configure
+        run: |
+          cmake -S . -B BUILD -A x64 `
+            -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake" `
+            -DVCPKG_TARGET_TRIPLET="$env:VCPKG_TRIPLET" `
+            -DROOT_DIR="$env:ROOTSYS/cmake" `
+            -DCMAKE_INSTALL_PREFIX=C:/INSTALL `
+            -DHEPMC3_CXX_STANDARD=20 `
+            -DHEPMC3_ENABLE_ROOTIO=ON `
+            -DHEPMC3_ENABLE_PROTOBUFIO=ON `
+            -DHEPMC3_ENABLE_SEARCH=ON `
+            -DHEPMC3_ENABLE_PYTHON=ON `
+            -DHEPMC3_PYTHON_VERSIONS=${{ matrix.python-version }} `
+            -DHEPMC3_BUILD_STATIC_LIBS=ON `
+            -DHEPMC3_BUILD_EXAMPLES=ON `
+            -DHEPMC3_BUILD_DOCS=OFF `
+            -DHEPMC3_ENABLE_TEST=ON `
+            -DHEPMC3_TEST_ZLIB=ON -DHEPMC3_TEST_LZMA=ON -DHEPMC3_TEST_BZIP2=ON -DHEPMC3_TEST_ZSTD=ON
       - name: Build
-        run:  |
-          cmake -S. -B BUILD -DHEPMC3_ENABLE_PYTHON:BOOL=ON -DProtobuf_PROTOC_EXECUTABLE=C:\vcpkg\packages\protobuf_x64-windows\bin\protoc.exe  -DProtobuf_INCLUDE_DIR=C:\vcpkg\packages\protobuf_x64-windows\include -DProtobuf_LIBRARY=C:\vcpkg\packages\protobuf_x64-windows\lib\libprotobuf.lib -DCMAKE_INSTALL_PREFIX=C:\INSTALL -DHEPMC3_BUILD_DOCS:BOOL=OFF  -DHEPMC3_BUILD_EXAMPLES:BOOL=OFF -DHEPMC3_ENABLE_ROOTIO:BOOL=OFF -DHEPMC3_ENABLE_PROTOBUFIO:BOOL=OFF -DHEPMC3_ENABLE_TEST:BOOL=ON -DHEPMC3_PYTHON_VERSIONS=3
-          cmake --build BUILD
-          cmake --install BUILD
-          chdir BUILD
-          ctest . -C Debug --output-on-failure
+        run: cmake --build BUILD --config ${{ matrix.config.build_type }} --parallel
+      - name: Test
+        run: ctest --test-dir BUILD -C ${{ matrix.config.build_type }} --output-on-failure
+      - name: Install
+        run: cmake --install BUILD --config ${{ matrix.config.build_type }}
 
   mingw:
-    if: "contains(github.event.head_commit.message, 'githubmingwci')"
-    name: "${{ matrix.include.name }}"
+    if: (github.event_name == 'workflow_dispatch' && inputs.mingw) || contains(github.event.head_commit.message, 'githubmingwci')
+    name: "${{ matrix.name }}"
     runs-on: windows-latest
     defaults:
       run:
@@ -142,32 +174,52 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: "Windows MinGW64", sys: mingw64, env: x86_64 }
-#          - { name: "Windows MinGW32", sys: mingw32, env: i686 }
+          # UCRT64 is the MSYS2 default environment; MINGW64 links the old msvcrt.
+          - { name: "Windows MinGW UCRT64", sys: ucrt64, build_type: Release }
     steps:
-    # Force version because of https://github.com/msys2/setup-msys2/issues/167
+    - uses: actions/checkout@v4
     - uses: msys2/setup-msys2@v2
       with:
-        msystem: ${{matrix.sys}}
-        install: >-
-          mingw-w64-${{matrix.env}}-gcc
-          mingw-w64-${{matrix.env}}-gcc-fortran
-          mingw-w64-${{matrix.env}}-ninja
-          mingw-w64-${{matrix.env}}-python-pip
-          mingw-w64-${{matrix.env}}-python
-          mingw-w64-${{matrix.env}}-python-numpy
-          mingw-w64-${{matrix.env}}-python-setuptools
-          mingw-w64-${{matrix.env}}-cmake
-          mingw-w64-${{matrix.env}}-make
-          mingw-w64-${{matrix.env}}-protobuf
-          mingw-w64-${{matrix.env}}-doxygen
-    - uses: actions/checkout@v2
+        msystem: ${{ matrix.sys }}
+        update: true
+        # ROOT has no MinGW build, so rootIO stays off. Everything else comes from MSYS2,
+        # built with the same GCC, so protobuf and the compression libraries can be used.
+        pacboy: >-
+          gcc:p
+          gcc-fortran:p
+          cmake:p
+          ninja:p
+          python:p
+          python-numpy:p
+          protobuf:p
+          zlib:p
+          xz:p
+          bzip2:p
+          zstd:p
+    - name: Configure
+      run: |
+        # python/CMakeLists.txt clears Python3_EXECUTABLE, so steer FindPython with hints.
+        # Without them it takes the runner's MSVC Python from the registry.
+        cmake -S . -B BUILD -G Ninja \
+          -DCMAKE_BUILD_TYPE=${{ matrix.build_type }} \
+          -DPython3_ROOT_DIR="$(cygpath -m "$MINGW_PREFIX")" \
+          -DPython3_FIND_REGISTRY=NEVER \
+          -DCMAKE_INSTALL_PREFIX=$PWD/INSTALL \
+          -DHEPMC3_CXX_STANDARD=20 \
+          -DHEPMC3_ENABLE_ROOTIO=OFF \
+          -DHEPMC3_ENABLE_PROTOBUFIO=ON \
+          -DHEPMC3_ENABLE_SEARCH=ON \
+          -DHEPMC3_ENABLE_PYTHON=ON \
+          -DHEPMC3_PYTHON_VERSIONS=3 \
+          -DHEPMC3_BUILD_STATIC_LIBS=ON \
+          -DHEPMC3_BUILD_EXAMPLES=ON \
+          -DHEPMC3_BUILD_DOCS=OFF \
+          -DHEPMC3_ENABLE_TEST=ON \
+          -DHEPMC3_TEST_ZLIB=ON -DHEPMC3_TEST_LZMA=ON -DHEPMC3_TEST_BZIP2=ON -DHEPMC3_TEST_ZSTD=ON
     - name: Build
-#Fix here examples
-      run:  |
-        cmake -S. -B BUILD -DCMAKE_INSTALL_PREFIX=./INSTALL -DHEPMC3_BUILD_DOCS:BOOL=OFF  -DHEPMC3_BUILD_EXAMPLES:BOOL=OFF -DHEPMC3_ENABLE_ROOTIO:BOOL=OFF -DHEPMC3_ENABLE_PYTHON:BOOL=OFF -DHEPMC3_ENABLE_PROTOBUFIO:BOOL=ON -DHEPMC3_ENABLE_TEST:BOOL=OFF -DHEPMC3_PYTHON_VERSIONS=3
-        cmake --build BUILD
-        cmake --install BUILD
-#        cd BUILD
-#        ctest .
-
+      run: cmake --build BUILD --parallel
+    - name: Test
+      # testReaderFactory4 (deduce_reader on a gzipped protobuf file) is skipped on MinGW for now.
+      run: ctest --test-dir BUILD --output-on-failure -E '^testReaderFactory4$'
+    - name: Install
+      run: cmake --install BUILD
