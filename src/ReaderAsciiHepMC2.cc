@@ -567,17 +567,17 @@ int ReaderAsciiHepMC2::parse_particle_information(const char *buf) {
     const int flowsize = atoi(cursor);
 
     std::map<int, int> flows;
-    for (int i = 0; i < flowsize; i++)
+    for (int i = 0; i < std::max(0,flowsize); i++) /// Protect against negative number of flows.
     {
         if ( !(cursor = strchr(cursor+1, ' ')) ) return -1;
         const int flowindex = atoi(cursor);
         if ( !(cursor = strchr(cursor+1, ' ')) ) return -1;
         const int flowvalue = atoi(cursor);
          //flow index should not be 0
-        if (flowindex <= 0) { HEPMC3_WARNING_LEVEL(500,"ReaderAsciiHepMC2: wrong flow index " << flowindex ); continue; }
+        if (flowindex <= 0) { HEPMC3_WARNING_LEVEL(500,"ReaderAsciiHepMC2: wrong flow index " << flowindex << ", flow index should be greater than 0" ); continue; }
         flows[flowindex] = flowvalue;
     }
-    if (flowsize)
+    if (flows.size())
     {
         std::vector<int> vectorflows;
         vectorflows.resize(flows.rbegin()->first, 0); // Find the maximal flow index, fill the rest with 0 explicitly
