@@ -191,6 +191,7 @@ set( HepMC_tests
         testSingleVertexHepMC2
         testAttributes
         testAttributes2
+        testAttributesFloats
         testHEPEVTWrapper1
         testOrder
         testVertexAttributes
