@@ -34,6 +34,7 @@ option(HEPMC3_INSTALL_EXAMPLES   "Enables installation of examples." ON)
 option(HEPMC3_ENABLE_TEST        "Enables building of tests." OFF)
 option(HEPMC3_INSTALL_INTERFACES "Enables installation of HepMC3 interfaces to MC tools." OFF)
 option(HEPMC3_BUILD_STATIC_LIBS  "Enables building of static libraties." ON)
+option(HEPMC3_ENABLE_SANITIZERS  "Enables usage of sanitizers." OFF)
 option(HEPMC3_ENABLE_CLANG_TIDY  "Enables usage of clang-tidy." OFF)
 if (HEPMC3_ENABLE_CLANG_TIDY)
   # Checks are configured in ${PROJECT_SOURCE_DIR}/.clang-tidy
@@ -198,10 +199,16 @@ set(PGI_CXX_FLAGS_TO_CHECK "-Wc,--pending_instantiations=0;-noswitcherror;--diag
 set(NVHPC_CXX_FLAGS_TO_CHECK "-Wc,--pending_instantiations=0;-noswitcherror;--diag_suppress=code_is_unreachable;--diag_suppress=offset_in_non_POD_nonstandard;--diag_suppress=set_but_not_used")
 set(Intel_CXX_FLAGS_TO_CHECK "-diag-disable=2196")
 set(IntelLLVM_CXX_FLAGS_TO_CHECK "-diag-disable=2196;-Wno-unused-command-line-argument")
-set(GNU_CXX_FLAGS_TO_CHECK "-Wno-alloc-size-larger-than;-Wlto-type-mismatch;-Werror=lto-type-mismatch;-Wno-strict-aliasing;-Wno-unused-command-line-argument;-Wno-gnu-zero-variadic-macro-arguments;-Wno-deprecated-declarations")
+set(GNU_CXX_FLAGS_TO_CHECK "-Wno-alloc-size-larger-than;-Wlto-type-mismatch;-Werror=lto-type-mismatch;-Wno-strict-aliasing;-Wno-deprecated-declarations")
 set(Clang_CXX_FLAGS_TO_CHECK "-Wlto-type-mismatch;-Werror=lto-type-mismatch;-Wno-old-style-cast;-Wno-strict-aliasing;-Wno-unused-command-line-argument;-Wno-gnu-zero-variadic-macro-arguments;-Wno-deprecated-declarations")
 set(AppleClang_CXX_FLAGS_TO_CHECK "-Wno-strict-aliasing;-Wno-unused-command-line-argument;-Wno-gnu-zero-variadic-macro-arguments;-Wno-deprecated-declarations")
 set(XL_CXX_FLAGS_TO_CHECK "-qsuppress=1500-030")
+
+if(HEPMC3_ENABLE_SANITIZERS)
+  list(APPEND ${CMAKE_CXX_COMPILER_ID}_CXX_FLAGS_TO_CHECK "-fsanitize=address,undefined" "-fno-sanitize-recover=all" "-fno-omit-frame-pointer")
+  add_link_options(-fsanitize=address,undefined)
+endif()
+
 foreach(fl ${${CMAKE_CXX_COMPILER_ID}_CXX_FLAGS_TO_CHECK})
   string(MAKE_C_IDENTIFIER "CXX_COMPILER_SUPPORTS_${fl}" flag_var)
   check_cxx_compiler_flag(${fl} ${flag_var})
@@ -209,6 +216,7 @@ foreach(fl ${${CMAKE_CXX_COMPILER_ID}_CXX_FLAGS_TO_CHECK})
       set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${fl}")
     endif()
 endforeach()
+
 
 message(STATUS "HepMC3: HEPMC3_CXX_STANDARD ${HEPMC3_CXX_STANDARD} " )
 message(STATUS "HepMC3: CMAKE_CXX_COMPILER_ID ${CMAKE_CXX_COMPILER_ID} " )
@@ -303,7 +311,7 @@ install(DIRECTORY include/ DESTINATION ${CMAKE_INSTALL_INCLUDEDIR} COMPONENT dev
 ########################################################################
 ## Optional packages
 ########################################################################
-set(INTERFACES_INSTALL_DIR ${CMAKE_INSTALL_DATADIR}/HepMC3/interfaces)
+
 
 #Search engine
 if(HEPMC3_ENABLE_SEARCH)
@@ -316,21 +324,54 @@ if(HEPMC3_ENABLE_SEARCH)
 endif()
 
 #Interfaces for some MCEGs
+set(INTERFACES_INSTALL_DIR ${CMAKE_INSTALL_DATADIR}/HepMC3/interfaces)
+
+add_library(HepMCCompatibility INTERFACE)
+target_include_directories(HepMCCompatibility INTERFACE $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/interfaces/HepMCCompatibility/include> )
+add_library(HepMC3::HepMCCompatibility ALIAS HepMCCompatibility)
+
+add_library(Pythia6ToHepMC3 INTERFACE)
+target_include_directories(Pythia6ToHepMC3  INTERFACE $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/interfaces/pythia6/include/Pythia6> )
+target_sources(Pythia6ToHepMC3 INTERFACE
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/interfaces/pythia6/include/Pythia6/Pythia6ToHepMC3.cc>
+    $<INSTALL_INTERFACE:${INTERFACES_INSTALL_DIR}/pythia6/include/Pythia6/Pythia6ToHepMC3.cc>)
+add_library(HepMC3::Pythia6ToHepMC3 ALIAS Pythia6ToHepMC3)
+
 if (HEPMC3_INSTALL_INTERFACES)
-  install(DIRECTORY interfaces/ DESTINATION ${INTERFACES_INSTALL_DIR} COMPONENT devel)
+   target_include_directories(HepMCCompatibility INTERFACE $<INSTALL_INTERFACE:${INTERFACES_INSTALL_DIR}/HepMCCompatibility/include>)
+   install(TARGETS HepMCCompatibility
+           EXPORT HepMC3Targets
+           COMPONENT devel
+           INCLUDES DESTINATION ${INTERFACES_INSTALL_DIR}/HepMCCompatibility/include
+   )
+   install(DIRECTORY interfaces/HepMCCompatibility/include/
+       DESTINATION ${INTERFACES_INSTALL_DIR}/HepMCCompatibility/include
+       COMPONENT devel
+   )
+
+   target_include_directories(Pythia6ToHepMC3 INTERFACE $<INSTALL_INTERFACE:${INTERFACES_INSTALL_DIR}/pythia6/include/Pythia6>)
+   install(TARGETS Pythia6ToHepMC3
+           EXPORT HepMC3Targets
+           COMPONENT devel
+           INCLUDES DESTINATION ${INTERFACES_INSTALL_DIR}/pythia6/include/Pythia6
+   )
+   install(DIRECTORY interfaces/pythia6/include/Pythia6/
+      DESTINATION ${INTERFACES_INSTALL_DIR}/pythia6/include/Pythia6
+      COMPONENT devel
+   )
   list(APPEND HEPMC3_FEATURES "interfaces")
   list(APPEND HEPMC3_FEATURES "interfaceshepmc2")
   list(APPEND HEPMC3_FEATURES "interfacespythia6")
 endif()
 
 # ROOT support
-if(ROOT_FOUND)
+if(ROOT_FOUND AND HEPMC3_ENABLE_ROOTIO)
    add_subdirectory(rootIO)
    list(APPEND HEPMC3_FEATURES "rootIO")
    list(APPEND HEPMC3_COMPONENTS "rootIO")
 endif()
 
-if(Protobuf_FOUND)
+if(Protobuf_FOUND AND HEPMC3_ENABLE_PROTOBUFIO)
   add_subdirectory(protobufIO)
   list(APPEND HEPMC3_FEATURES "protobufIO")
   list(APPEND HEPMC3_FEATURES "protobufIO${Protobuf_VERSION}")
@@ -541,14 +582,14 @@ endif()
 if (HEPMC3_BUILD_DOCS)
   list(APPEND CPACK_COMPONENTS_ALL   doc)
 endif()
-if(ROOT_FOUND)
+if(ROOT_FOUND AND HEPMC3_ENABLE_ROOTIO)
   list(APPEND CPACK_COMPONENTS_ALL   rootIOdevel rootIOlibs)
   if (HEPMC3_ENABLE_PYTHON)
     list(APPEND CPACK_COMPONENTS_ALL   pythonrootIO)
   endif()
 endif()
 
-if(Protobuf_FOUND)
+if(Protobuf_FOUND  AND HEPMC3_ENABLE_PROTOBUFIO)
   list(APPEND CPACK_COMPONENTS_ALL protobufIOdevel protobufIOlibs)
 endif()
 include(CPack)

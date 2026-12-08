@@ -720,11 +720,17 @@ void GenEvent::read_data(const GenEventData &data) {
         (+-)  --  particle has end vertex
         (-+)  --  particle  has production vertex
         */
-        if ((id1 < 0 && id2 <0) || (id1 > 0 && id2 > 0))   {
-            HEPMC3_WARNING_LEVEL(600,"GenEvent::read_data: wrong link: " << id1 << " " << id2);
+        if ((id1 < 0 && id2 < 0) || (id1 > 0 && id2 > 0))   {
+            HEPMC3_WARNING_LEVEL(600, "GenEvent::read_data: wrong link: " << id1 << " " << id2);
             continue;
         }
-
+	    if ( ((id1 > 0) && ( id2 == 0 || -id2 > static_cast<int>(data.vertices.size()) || id1 > static_cast<int>(data.particles.size()) ))
+	        ||
+	         ((id1 < 0) && ( id2 == 0 || -id1 > static_cast<int>(data.vertices.size()) || id2 > static_cast<int>(data.particles.size()) ))
+	      ) {
+            HEPMC3_WARNING_LEVEL(600, "GenEvent::read_data: wrong link: " << id1 << " " << id2);
+            continue;
+	    }
         if ( id1 > 0 ) { m_vertices[ (-id2)-1 ]->add_particle_in ( m_particles[ id1-1 ] ); continue; }
         if ( id1 < 0 ) { m_vertices[ (-id1)-1 ]->add_particle_out( m_particles[ id2-1 ] );   continue; }
     }
