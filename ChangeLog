@@ -2,6 +2,7 @@
 2026-12-02 Andrii Verbytskyi
   *  Protect from writing out of bounds in GenEvent::read_data
 2026-11-27 Andrii Verbytskyi
+  * Fix precision for float/double/long double vectors in Attributes 
   *  Protect against null pointer dereference in parents_ and children_
 2026-12-01 Andrii Verbytskyi
   * Added Alexander to the Author list
