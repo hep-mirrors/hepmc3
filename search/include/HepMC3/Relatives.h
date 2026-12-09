@@ -64,10 +64,10 @@ namespace HepMC3 {
 
 class SearchParents {
 public:
- std::vector<ConstGenParticlePtr> operator()(ConstGenVertexPtr input) { return parent_particles(input);}
- std::vector<GenParticlePtr> operator()(GenVertexPtr input) { return parent_particles(input);}
- std::vector<ConstGenParticlePtr> operator()(ConstGenParticlePtr input) { return grandparent_particles(input);}
- std::vector<GenParticlePtr> operator()(GenParticlePtr input) { return grandparent_particles(input);}
+ std::vector<ConstGenParticlePtr> operator()(ConstGenVertexPtr input) const { return parent_particles(input);}
+ std::vector<GenParticlePtr> operator()(GenVertexPtr input) const { return parent_particles(input);}
+ std::vector<ConstGenParticlePtr> operator()(ConstGenParticlePtr input) const { return grandparent_particles(input);}
+ std::vector<GenParticlePtr> operator()(GenParticlePtr input) const { return grandparent_particles(input);}
 };
 
 class SearchChildren {
