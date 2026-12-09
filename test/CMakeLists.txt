@@ -191,10 +191,12 @@ set( HepMC_tests
         testSingleVertexHepMC2
         testAttributes
         testAttributes2
+        testAttributesFloats
         testHEPEVTWrapper1
         testOrder
         testVertexAttributes
         testSherpa140Crash
+        testRandomStates
         testLHEPDF
          )
 
@@ -205,6 +207,7 @@ set( HepMC_root_tests
         testIO2
         testIO4
         testReaderFactory2
+        testReaderFactory6
         testRoot300
         testRootTree300
         )
@@ -415,10 +418,7 @@ macro( hepmc_convert_test testname )
   find_file( ${testname}_source ${testname}.cc ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_BINARY_DIR} )
   message( STATUS "HepMC3 test: building Convert test ${testname} ${${testname}_source} with HEPMC2" )
   add_executable(convert_${testname} ${${testname}_source}  ${ARGN} )
-  target_include_directories(convert_${testname} BEFORE
-  PUBLIC  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
-  PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src "${PROJECT_SOURCE_DIR}/interfaces/HepMCCompatibility/include" )
-  target_link_libraries(convert_${testname} PRIVATE HepMC2::HepMC2  HepMC3::HepMC3  )
+  target_link_libraries(convert_${testname} PRIVATE HepMC2::HepMC2  HepMC3::HepMC3 HepMC3::HepMCCompatibility )
   set(srcdir ${CMAKE_CURRENT_SOURCE_DIR} )
   set(builddir ${CMAKE_CURRENT_BINARY_DIR} )
   add_test( convert_${testname} convert_${testname} )
