@@ -8,6 +8,7 @@
  *  @brief Implementation of \b class ReaderAsciiHepMC2
  *
  */
+#include <algorithm>
 #include <array>
 #include <cstdlib>
 #include <cstring>
@@ -574,7 +575,7 @@ int ReaderAsciiHepMC2::parse_particle_information(const char *buf) {
         if ( !(cursor = strchr(cursor+1, ' ')) ) return -1;
         const int flowvalue = atoi(cursor);
          //flow index should not be 0
-        if (flowindex <= 0) { HEPMC3_WARNING_LEVEL(500,"ReaderAsciiHepMC2: wrong flow index " << flowindex << ", flow index should be greater than 0" ); continue; }
+        if (flowindex <= 0) { HEPMC3_WARNING_LEVEL(500, "ReaderAsciiHepMC2: wrong flow index " << flowindex << " (code " << flowvalue << ") for particle with pid " << data->pid() << ", index should be greater than 0. This flow entry is ignored."); continue; }
         flows[flowindex] = flowvalue;
     }
     if (flows.size())
