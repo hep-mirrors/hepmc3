@@ -29,6 +29,10 @@ WriterRootTree::WriterRootTree(const std::string &filename, std::shared_ptr<GenR
     m_branch_name("hepmc3_event")
 {
     m_file = TFile::Open(filename.c_str(), "RECREATE");
+    if (!m_file) {
+        HEPMC3_ERROR_LEVEL(100,"WriterRootTree: problem opening file: " << filename)
+        return;
+    }    
     if (!init(run)) return;
 }
 
@@ -38,6 +42,10 @@ WriterRootTree::WriterRootTree(const std::string &filename, std::shared_ptr<GenR
 {
     std::string mode = append ? "UPDATE" : "RECREATE";
     m_file = TFile::Open(filename.c_str(), mode.c_str());
+    if (!m_file) {
+        HEPMC3_ERROR_LEVEL(100,"WriterRootTree: problem opening file: " << filename)
+        return;
+    }
     if (!init(run)) return;
 }
 
@@ -46,6 +54,10 @@ WriterRootTree::WriterRootTree(const std::string &filename, const std::string &t
     m_branch_name(branchname)
 {
     m_file = TFile::Open(filename.c_str(), "RECREATE");
+    if (!m_file) {
+        HEPMC3_ERROR_LEVEL(100,"WriterRootTree: problem opening file: " << filename)
+        return;
+    }    
     if (!init(run)) return;
 }
 
@@ -55,6 +67,10 @@ WriterRootTree::WriterRootTree(const std::string &filename, const std::string &t
 {
     std::string mode = append ? "UPDATE" : "RECREATE";
     m_file = TFile::Open(filename.c_str(), mode.c_str());
+    if (!m_file) {
+        HEPMC3_ERROR_LEVEL(100,"WriterRootTree: problem opening file: " << filename)
+        return;
+    }    
     if (!init(run)) return;
 }
 
@@ -62,7 +78,7 @@ bool WriterRootTree::init(std::shared_ptr<GenRunInfo> run )
 {
     if ( !m_file || !m_file->IsOpen() )
     {
-        HEPMC3_ERROR_LEVEL(100,"WriterRootTree: problem opening file: " << m_file->GetName())
+        HEPMC3_ERROR_LEVEL(100,"WriterRootTree: problem opening file: " << (m_file ? m_file->GetName() : "Cannot get file name"))
         return false;
     }
     m_event_data = new GenEventData();
@@ -126,7 +142,7 @@ bool WriterRootTree::init(std::shared_ptr<GenRunInfo> run )
 
 void WriterRootTree::write_event(const GenEvent &evt)
 {
-    if ( !m_file || !m_file->IsOpen() ) return;
+    if ( !m_file || !m_file->IsOpen() || !m_tree ) return;
     bool refill = false;
     if ( evt.run_info() && (!run_info() || (run_info() != evt.run_info())))  { set_run_info(evt.run_info()); refill = true;}
     if (refill)
@@ -157,8 +173,10 @@ void WriterRootTree::write_run_info() {}
 
 void WriterRootTree::close()
 {
-    m_file->WriteTObject(m_tree);
-    m_file->Close();
+    if (m_file) {
+      m_file->WriteTObject(m_tree);
+      m_file->Close();
+    }
     delete m_event_data;
     delete m_run_info_data;
 }
