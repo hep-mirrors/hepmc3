@@ -42,9 +42,9 @@ ReaderRootTree::ReaderRootTree(const std::string &filename, const std::string &t
 
 bool ReaderRootTree::init()
 {
-    if ( !m_file->IsOpen() )
+    if ( !m_file || !m_file->IsOpen() )
     {
-        HEPMC3_ERROR_LEVEL(100,"ReaderRootTree: problem opening file: " << m_file->GetName())
+        HEPMC3_ERROR_LEVEL(100,"ReaderRootTree: problem opening file: " << (m_file ? m_file->GetName() : "Cannot get file name"))
         return false;
     }
 
