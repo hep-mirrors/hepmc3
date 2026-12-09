@@ -497,7 +497,7 @@ Fedora44-GNU-pypy:
   variables: { OS: Fedora, FREL: 44, TOOLSET: GNU,  EXTRACMAKEFLAGS: "-DHEPMC3_PYTHON_VERSIONS=3,pypy3"}
   extends: .any-cmake
   needs:
-    - job: build_image_Gentoo
+    - job: build_image_Fedora44
 
 Fedora41-GNU:
   variables: { OS: Fedora, FREL: 41, TOOLSET: GNU,  EXTRACMAKEFLAGS: }
