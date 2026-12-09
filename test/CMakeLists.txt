@@ -192,6 +192,7 @@ set( HepMC_tests
         testAttributes
         testAttributes2
         testAttributes3
+        testAttributesFloats
         testHEPEVTWrapper1
         testOrder
         testVertexAttributes
@@ -207,6 +208,7 @@ set( HepMC_root_tests
         testIO2
         testIO4
         testReaderFactory2
+        testReaderFactory6
         testRoot300
         testRootTree300
         )
