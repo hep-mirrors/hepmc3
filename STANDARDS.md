@@ -15,6 +15,25 @@ by automated means. Event-authoring codes are therefore generally
 responsible for appropriate standards-compliance.
 
 
+## Event numbering
+
+Event numbers should generally be set, and updated with each distinct
+event.
+
+By established convention, consecutive events with the same number are
+taken to representative counter-terms within the same physical event,
+e.g. in a beyond-tree-level divergence-subtraction scheme; such events
+need to be rendered into single-event binned observables where the
+different terms can partially cancel, before final synchronisation
+into a final histogram as the contribution of a single event. This
+means that setting all physical events to have the same event numbers
+will have unintended effects in downstream analysis codes.
+
+Both positive and negative event numbers are currently permitted,
+though we note that distinct meanings of the different signs may be
+codified in future for standard physics or processing purposes.
+
+
 ## Graph structure
 
 Generators are free to represent their calculations in more or less
