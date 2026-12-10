@@ -10,12 +10,25 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Add `ReaderAscii` tests for event positions, position reset, invalid headers, and read/write round trips. (Dmitri Konstantinov)
 - Add Python compressed I/O helpers `ReaderGZ` and `WriterGZ` for binding compressed input/output streams through Python compression modules. (Andrii Verbytskyi)
 - Add comments/documentation to C++ tests. (Andrii Verbytskyi)
-- Add rudimentary testing that the HepMC3-config script does not crash. (Andy Buckley)
-- Added Fedora45 jobs to CI. (Andrii Verbytskyi)
+- Add rudimentary testing that the `HepMC3-config` script does not crash. (Andy Buckley)
 - Add `python/test/test_IO8.py` and `python/test/inputIO8.hepmc` to validate gzip round-trip support and install the new test. (Andrii Verbytskyi)
 - Add dark and light HepMC3 logos. (Alexander Puck Neuwirth)
+- Protect from writing out of bounds in `GenEvent::read_data`. (Andrii Verbytskyi)
+- Protect against null-pointer dereference in `parents_` and `children_`. (Andrii Verbytskyi)
+- Improve `LHEFAttributes.cc` to protect against null-pointer dereference. (Andrii Verbytskyi)
+- Protect against null-pointer dereference in search classes. (Andrii Verbytskyi)
+- Add interfaces as targets to CMake exports. (Andrii Verbytskyi)
+- Add a test to check the access to non-existing remote URL via `deduce_reader`. (Andrii Verbytskyi)
 
 ### Fixed
+- Fix precision for `float`/`double`/`long double` vectors in `Attribute`s. (Andrii Verbytskyi)
+- Fix behaviour of deduce_reader for missing files and compression activated. (Andrii Verbytskyi)
+- Fix `ReaderAsciiHepMC2` to treat random seeds consistently as `long int`. (Andrii Verbytskyi)
+- Explicitly initialize raw-pointer class members to `nullptr` to avoid undefined behaviour. (Andrii Verbytskyi)
+- Fix undefined behaviour and add tests for undefined behaviour in the `Attribute`s. (Andrii Verbytskyi)
+- Fix `WriterAsciiHepMC2` to actually write random states rather than their index. (Andrii Verbytskyi)
+- Fix `ReaderAscii.cc` to prevent reading past string end if the string ends with '\'. (Andrii Verbytskyi)
+- Fix `LHEF.h` to parse `xf1`/`xf2`. (Andrii Verbytskyi)
 - Fix typos in the CMake configuration: Python test inputs were collected with the wrong variable, the `PATH` in Python-test environments used `;` instead of `:` as separator, and protobuf tests did not use `hepmc_set_test_environment`. Compiler-flag checks now use sanitised result-variable names. (Andrii Verbytskyi)
 - Fixed the path installation of DLLs on Windows.
 - Fix a crash in `ReaderRootTree` and `ReaderRoot` when ROOT cannot open the file, for example a wrong or not accessible `root://` path. `deduce_reader` now returns `nullptr` in this case, as it does for a missing local file. (Dmitri Konstantinov)
@@ -32,11 +45,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Fixes for `ReaderLHEF` to properly report beams from LHE init block instead of first particles in event record.  Now raise an error if there are fewer particles than beams in the event.
 
 ### Changed
-- Improvements of CMake: lint all `CMakeLists.txt`/`*.cmake` files, use lowercase command names, move the `clang-tidy` checks into `.clang-tidy`, and default `CMAKE_BUILD_TYPE` to `Release` only for single-config generators without upper-casing it. (Andrii Verbytskyi)
+- CMake cleanup: stricter installation logic and removal of useless flags. (Andrii Verbytskyi)
+- CMake improvements: lint all `CMakeLists.txt`/`*.cmake` files, use lowercase command names, move the `clang-tidy` checks into `.clang-tidy`, and default `CMAKE_BUILD_TYPE` to `Release` only for single-config generators without upper-casing it. (Andrii Verbytskyi)
 - Allow for CMake policies to be in the range `3.10...4.4` for all uses of `cmake_minimum_required` with a policy range. (Matthew Feickert)
 - Update the logic of defining the C++ standard for each component. (Andrii Verbytskyi)
 - Report event-header parsing errors instead of returning an empty event as a success. (Dmitri Konstantinov)
-- Add CI for Gentoo linux which tests the CMake configuration randomly. (Alexander Puck Neuwirth)
+- Add CI for Gentoo Linux which tests the CMake configuration randomly. (Alexander Puck Neuwirth)
 - Update installation of Python metadata. (Andrii Verbytskyi)
 - Add pybind11 v3.1.0 headers as a separate directory to support the newest Python. Move the old headers of v2.12.0 into a separate directory. (Andrii Verbytskyi)
 - Increase default `pystreambuf` buffer size to improve performance for Python-based compressed stream I/O. (Andrii Verbytskyi)

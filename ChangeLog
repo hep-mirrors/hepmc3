@@ -1,9 +1,9 @@
 --------------------------  HepMC3.3.2 --------------------------
 2026-12-02 Andrii Verbytskyi
-  *  Protect from writing out of bounds in GenEvent::read_data
+  * Protect from writing out of bounds in GenEvent::read_data
 2026-11-27 Andrii Verbytskyi
   * Fix precision for float/double/long double vectors in Attributes 
-  *  Protect against null pointer dereference in parents_ and children_
+  * Protect against null pointer dereference in parents_ and children_
 2026-12-01 Andrii Verbytskyi
   * Added Alexander to the Author list
 2026-12-01 Andrii Verbytskyi
@@ -18,7 +18,7 @@
 2026-11-30 Andrii Verbytskyi
   * Fix UB and add tests for the UB in the Attributes
   * Edit WriterAsciiHepMC2.cc to actually write random states and not index.
-  *  Edit ReaderAscii.cc to prevent reading past string end if the string ends with '\' 
+  * Edit ReaderAscii.cc to prevent reading past string end if the string ends with '\' 
 2026-11-30 Andrii Verbytskyi
   * Edit LHEF.h to parse xf1/xf2.
 2026-11-30 Andrii Verbytskyi
