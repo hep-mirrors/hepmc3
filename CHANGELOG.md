@@ -5,6 +5,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [3.3.2] - Unreleased
 
 ### Added
+- Distribute both GPL and LGPL license files. (Andy Buckley)
 - Add `cmake-lint` and `cmake-format` CI jobs (new `lint` stage; `cmake-format` is non-blocking for now) with a `.cmake-format.yaml` configuration, and add a `.clang-tidy` configuration. (Andrii Verbytskyi)
 - Add a CI job that builds with the latest CMake release from conda-forge. (Matthew Feickert)
 - Add `ReaderAscii` tests for event positions, position reset, invalid headers, and read/write round trips. (Dmitri Konstantinov)
