@@ -98,15 +98,15 @@ HepMC::GenEvent* ConvertHepMCGenEvent_3to2(const HepMC3::GenEvent& evt)
         std::shared_ptr<HepMC3::VectorIntAttribute> flows = p3->attribute<HepMC3::VectorIntAttribute>("flows");
         if (flows)
         {
-            std::vector<int> flowvalues=flows->value();
-            for (size_t i=0; i<flowvalues.size(); i++) p2->set_flow(i+1,flowvalues.at(i));
+            std::vector<int> flowvalues = flows->value();
+            for (size_t i = 0; i < flowvalues.size(); i++) if (flowvalues.at(i) != 0) p2->set_flow(i+1, flowvalues.at(i));
         } else {
-            std::shared_ptr<HepMC3::IntAttribute> p3_flow1=p3->attribute<HepMC3::IntAttribute>("flow1");
-            std::shared_ptr<HepMC3::IntAttribute> p3_flow2=p3->attribute<HepMC3::IntAttribute>("flow2");
-            std::shared_ptr<HepMC3::IntAttribute> p3_flow3=p3->attribute<HepMC3::IntAttribute>("flow3");
-            if (p3_flow1) p2->set_flow(1,p3_flow1->value());
-            if (p3_flow2) p2->set_flow(2,p3_flow2->value());
-            if (p3_flow3) p2->set_flow(3,p3_flow3->value());
+            std::shared_ptr<HepMC3::IntAttribute> p3_flow1 = p3->attribute<HepMC3::IntAttribute>("flow1");
+            std::shared_ptr<HepMC3::IntAttribute> p3_flow2 = p3->attribute<HepMC3::IntAttribute>("flow2");
+            std::shared_ptr<HepMC3::IntAttribute> p3_flow3 = p3->attribute<HepMC3::IntAttribute>("flow3");
+            if (p3_flow1 && p3_flow1->value() != 0) p2->set_flow(1, p3_flow1->value());
+            if (p3_flow2 && p3_flow2->value() != 0) p2->set_flow(2, p3_flow2->value());
+            if (p3_flow3 && p3_flow3->value() != 0) p2->set_flow(3, p3_flow3->value());
         }
     }
     std::vector<HepMC3::ConstGenParticlePtr> bms=evt.beams();

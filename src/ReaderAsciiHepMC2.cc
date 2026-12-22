@@ -292,7 +292,7 @@ bool ReaderAsciiHepMC2::read_event(GenEvent &evt) {
                     std::shared_ptr<VectorIntAttribute>  casted = std::dynamic_pointer_cast<VectorIntAttribute>(f.second);
                     if (!casted) continue;//Should not happen
                     std::vector<int> this_p_flow = casted->value();
-                    for (size_t i = 0; i<this_p_flow.size(); i++) m_particle_cache[f.first-1]->add_attribute("flow" + std::to_string(i + 1), std::make_shared<IntAttribute>(this_p_flow[i]));
+                    for (size_t i = 0; i < this_p_flow.size(); i++) if (this_p_flow[i] != 0) m_particle_cache[f.first-1]->add_attribute("flow" + std::to_string(i + 1), std::make_shared<IntAttribute>(this_p_flow[i]));
                 }
             }
         }
@@ -574,8 +574,8 @@ int ReaderAsciiHepMC2::parse_particle_information(const char *buf) {
         const int flowindex = atoi(cursor);
         if ( !(cursor = strchr(cursor+1, ' ')) ) return -1;
         const int flowvalue = atoi(cursor);
-         //flow index should not be 0
-        if (flowindex <= 0) { HEPMC3_WARNING_LEVEL(500, "ReaderAsciiHepMC2: wrong flow index " << flowindex << " (code " << flowvalue << ") for particle with pid " << data->pid() << ", index should be greater than 0. This flow entry is ignored."); continue; }
+         //flow index should not be between 1 and 3 inclusive
+        if (flowindex <= 0 || flowindex > 3 ) { HEPMC3_WARNING_LEVEL(500, "ReaderAsciiHepMC2: wrong flow index " << flowindex << " (code " << flowvalue << ") for particle with pid " << data->pid() << ", index should be greater than 0 and less than or equal to 3. This flow entry is ignored."); continue; }
         flows[flowindex] = flowvalue;
     }
     if (flows.size())

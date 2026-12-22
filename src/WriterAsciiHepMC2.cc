@@ -387,9 +387,11 @@ void WriterAsciiHepMC2::write_particle(const ConstGenParticlePtr& p, int /*secon
     std::shared_ptr<VectorIntAttribute> A_flows = p->attribute<VectorIntAttribute>("flows");
     if (A_flows)
     {
+        int flowsize = 0;
         std::vector<int> flowsv = A_flows->value();
-        std::string flowss = " " + std::to_string(flowsv.size());
-        for (size_t k = 0; k < flowsv.size(); k++) { flowss += ( " " + std::to_string(k+1) + " " + std::to_string(flowsv.at(k))); }
+        for (size_t k = 0; k < flowsv.size(); k++) { if (flowsv.at(k) != 0) flowsize++; }
+        std::string flowss = " " + std::to_string(flowsize);
+        for (size_t k = 0; k < flowsv.size(); k++) { if (flowsv.at(k) != 0) flowss += ( " " + std::to_string(k+1) + " " + std::to_string(flowsv.at(k))); }
         flowss += "\n";
         write_string(flowss);
     } else {
@@ -397,13 +399,13 @@ void WriterAsciiHepMC2::write_particle(const ConstGenParticlePtr& p, int /*secon
         std::shared_ptr<IntAttribute> A_flow2 = p->attribute<IntAttribute>("flow2");
         std::shared_ptr<IntAttribute> A_flow3 = p->attribute<IntAttribute>("flow3");
         int flowsize = 0;
-        if (A_flow1) flowsize++;
-        if (A_flow2) flowsize++;
-        if (A_flow3) flowsize++;
+        if (A_flow1 && A_flow1->value() != 0) flowsize++;
+        if (A_flow2 && A_flow2->value() != 0) flowsize++;
+        if (A_flow3 && A_flow3->value() != 0) flowsize++;
         std::string flowss = " " + std::to_string(flowsize);
-        if (A_flow1) flowss += ( " 1 " + std::to_string(A_flow1->value()));
-        if (A_flow2) flowss += ( " 2 " + std::to_string(A_flow2->value()));
-        if (A_flow3) flowss += ( " 3 " + std::to_string(A_flow3->value()));
+        if (A_flow1 && A_flow1->value() != 0) flowss += ( " 1 " + std::to_string(A_flow1->value()));
+        if (A_flow2 && A_flow2->value() != 0) flowss += ( " 2 " + std::to_string(A_flow2->value()));
+        if (A_flow3 && A_flow3->value() != 0) flowss += ( " 3 " + std::to_string(A_flow3->value()));
         flowss += "\n";
         write_string(flowss);
     }
