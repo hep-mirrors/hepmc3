@@ -1,6 +1,12 @@
 --------------------------  HepMC3.3.2 --------------------------
+2026-12-03 Andrii Verbytskyi
+  *  Fix  logic in  std::vector<HepMC3::ConstGenVertexPtr>   grandparents(const HepMC3::ConstGenVertexPtr& O)
+2026-12-02 Andrii Verbytskyi
+  *  Prevent wrong event line from overflow of HEPEVT block
 2026-12-02 Andrii Verbytskyi
   *  Protect from writing out of bounds in GenEvent::read_data
+2026-12-01 Andrii Verbytskyi
+  * Formatting of cmake files, first stage.
 2026-11-27 Andrii Verbytskyi
  * Fix failure to parse empty string into vector of stringd in Attributes 
   * Fix precision for float/double/long double vectors in Attributes 
