@@ -15,6 +15,5 @@ int main()
     std::string foo;
     VectorStringAttribute vsa;
     vsa.from_string(foo);
-    
     return 0;
 }
