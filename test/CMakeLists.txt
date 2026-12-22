@@ -232,6 +232,7 @@ else()
         testIO27
         testIO28
         testIO29
+        testProtobufNull
         )
 endif()
 
