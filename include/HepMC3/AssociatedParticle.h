@@ -40,6 +40,7 @@ public:
 
     /** @brief Implementation of Attribute::from_string */
     bool from_string(const std::string &att) {
+        if (!event()) return false;
         IntAttribute::from_string(att);
         if ( associatedId() > int(event()->particles().size()) ||
                 associatedId() <= 0  ) return false;
@@ -59,6 +60,7 @@ public:
 
     /** @brief set the value associated to this Attribute. */
     void set_associated(ConstGenParticlePtr p) {
+		if (!p) return;
         IntAttribute::set_value(p->id());
         m_associated = p;
     }
