@@ -12,7 +12,7 @@
 namespace HepMC3 {
 const Parents     Relatives::PARENTS;
 const Children    Relatives::CHILDREN;
-#ifdef _MSC_VER
+#if defined(_MSC_VER) || defined(_WIN32)
 const Ancestors   Relatives::ANCESTORS;
 const Descendants Relatives::DESCENDANTS;
 #else
