@@ -120,6 +120,12 @@ bool ReaderAscii::read_event(GenEvent &evt) {
         m_isstream ? m_stream->getline(buf.data(), buf.size()) : m_file.getline(buf.data(), buf.size());
 
         if ( std::strlen(buf.data()) < 2 ) continue;
+        if ( std::strlen(buf.data()) == buf.size() - 1)  {
+            HEPMC3_WARNING_LEVEL(500,"ReaderAscii: found a line in the input that exceeds the supported length. Will close the input.")
+            m_isstream ? m_stream->clear(std::ios::eofbit) : m_file.clear(std::ios::eofbit);
+            is_parsing_successful = false;
+            break;
+        }
 
         // Check for ReaderAscii header/footer
         if ( std::strncmp(buf.data(), "HepMC", 5) == 0 ) {

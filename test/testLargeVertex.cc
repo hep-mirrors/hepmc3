@@ -56,7 +56,7 @@ int main() {
     auto p = std::make_shared<HepMC3::GenParticle>();
     vx2->add_particle_out(p);
     
-    for (size_t i = 0; i < 100000; ++i) 
+    for (size_t i = 0; i < 45000; ++i) 
     {
 		auto part = std::make_shared<HepMC3::GenParticle>();
 		vx1->add_particle_out(part);
